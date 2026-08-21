@@ -29,24 +29,34 @@ All dependencies are vendored locally — no CDN required at runtime.
 ```
 ├── index.html              # Single-page app entry point
 ├── data.json               # Firebase data dump (species, trails, history)
+├── data.md                 # Full data model documentation
+├── manifest.json           # PWA manifest
+├── .nojekyll               # Disables Jekyll processing on GitHub Pages
 ├── css/
 │   ├── styles.css          # Custom styles, animations, Leaflet overrides
 │   └── leaflet.css         # Leaflet styles (vendored)
+├── vendor/                 # Vendored third-party libraries
+│   ├── alpine.min.js       # Alpine.js
+│   ├── tailwind.js         # Tailwind CSS CDN build
+│   ├── leaflet.js          # Leaflet JS
+│   └── leaflet.css         # Leaflet styles
 ├── js/
 │   ├── app.js              # Alpine store, routing, data loading
 │   ├── utils.js            # Haversine distance, name formatting, URL rewriting
 │   ├── map.js              # Leaflet map initialization and markers
-│   ├── alpine.min.js       # Alpine.js (vendored)
-│   ├── tailwind.js         # Tailwind CSS CDN build (vendored)
-│   ├── leaflet.js          # Leaflet JS (vendored)
+│   ├── service-worker.js   # Offline caching for assets and Imgur images
 │   └── components/
-│       ├── sidebar.js      # Slide-out navigation
 │       ├── filter-modal.js # Type/trail/sort filters
 │       ├── ff-list.js      # Flora & fauna list with search
 │       ├── ff-entry.js     # Species detail with lightbox gallery
-│       ├── clickable-image.js  # Hotspot image with pulsing circles
-│       ├── lightbox.js     # Fullscreen image overlay
-│       └── overview.js     # Trail point overview
+│       └── clickable-image.js  # Hotspot image with pulsing circles
+├── templates/              # HTML fragments loaded at runtime via x-html
+│   ├── catalog.html
+│   ├── history.html
+│   ├── info.html
+│   ├── map.html
+│   ├── overview.html
+│   └── species.html
 ├── assets/
 │   ├── *.jpg, *.png        # Species and trail point images
 │   ├── maps/map_all.png    # Map overlay image
@@ -54,10 +64,8 @@ All dependencies are vendored locally — no CDN required at runtime.
 │   ├── homeimage.jpg       # Home screen hero image
 │   ├── flora.jpg           # Flora circle button image
 │   └── fauna.jpg           # Fauna circle button image
-├── hci-biodiversity/       # Original React Native source (reference)
-├── PLAN.md                 # Conversion plan documentation
-├── download_images.sh      # Script to download missing Imgur images
-└── .nojekyll               # Disables Jekyll processing on GitHub Pages
+└── archive/
+    └── download_images.sh  # Script to download missing Imgur images
 ```
 
 ## Local Development
@@ -73,6 +81,10 @@ python3 -m http.server 8080
 2. Go to Settings → Pages → Source: Deploy from branch `main` / `/ (root)`
 3. The site will be live at `https://<username>.github.io/<repo>/`
 
-## Data Source
+## Data
 
-Species data and trail maps were originally loaded from Firebase Realtime Database. The data has been exported to `data.json` for static hosting. Image URLs pointing to Imgur have been rewritten to local paths in `assets/`.
+All species, trail, and historical data lives in `data.json` — a Firebase Realtime Database export for static hosting. The file has three top-level sections: `flora&fauna` (species dictionary), `historical` (photos), and `map` (trails and routes).
+
+For a detailed description of every field (species entries, GPS coordinates, habitat polygons, etc.), see [`data.md`](data.md).
+
+Images are served directly from Imgur at runtime.

@@ -12,7 +12,7 @@ HC Garden Revived — a static SPA for exploring Hwa Chong Institution's garden 
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`. No `npm install` or build step needed — all dependencies are vendored in `js/` and `css/`.
+Open `http://localhost:8080`. No `npm install` or build step needed — all dependencies are vendored in `vendor/` and `css/`.
 
 ## Architecture
 
@@ -25,7 +25,7 @@ Open `http://localhost:8080`. No `npm install` or build step needed — all depe
 
 ### Script load order matters
 
-All component JS files must load **before** `js/alpine.min.js` (which has `defer`). Alpine auto-starts on DOMContentLoaded. Breaking load order causes silent failures — no error, components just don't work.
+All component JS files must load **before** `vendor/alpine.min.js` (which has `defer`). Alpine auto-starts on DOMContentLoaded. Breaking load order causes silent failures — no error, components just don't work.
 
 ### Data flow
 

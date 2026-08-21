@@ -11,8 +11,8 @@
 
   <link rel="stylesheet" href="assets/fonts/google/lato.css">
   <link rel="stylesheet" href="assets/fonts/google/material-icons.css">
-  <link rel="stylesheet" href="css/leaflet.css">
-  <script src="js/tailwind.js"></script>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <script src="vendor/tailwind.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="bg-white text-gray-700 font-sans m-0 p-0" x-data="{ loaded: false }" x-init="$nextTick(() => loaded = true)">
@@ -163,9 +163,9 @@
   <script src="js/components/ff-list.js"></script>
   <script src="js/components/ff-entry.js"></script>
   <script src="js/components/clickable-image.js"></script>
-  <script src="js/leaflet.js"></script>
+  <script src="vendor/leaflet.js"></script>
   <script src="js/map.js"></script>
-  <script defer src="js/alpine.min.js"></script>
+  <script defer src="vendor/alpine.min.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('js/service-worker.js');
