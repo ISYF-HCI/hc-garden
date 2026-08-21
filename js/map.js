@@ -231,12 +231,6 @@ document.addEventListener('alpine:init', () => {
           }
         }
       }
-    },
-
-    openCallout(locationId) {
-      if (this._trailMarkers[locationId]) {
-        this._trailMarkers[locationId].openPopup();
-      }
     }
   }));
 });

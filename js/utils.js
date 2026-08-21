@@ -47,49 +47,6 @@ function convertImgurURL(url, size) {
   return url.slice(0, dotIndex) + size + ext;
 }
 
-function rewriteUrls(data) {
-  if (!data) return;
-  const rewrite = (url) => {
-    if (!url || typeof url !== 'string') return url;
-    const match = url.match(/imgur\.com\/([A-Za-z0-9]+)\.(jpg|png)/i);
-    if (match) return 'assets/' + match[1] + '.' + match[2];
-    return url;
-  };
-  if (data['flora&fauna']) {
-    for (let id in data['flora&fauna']) {
-      let entry = data['flora&fauna'][id];
-      if (Array.isArray(entry.imageRef)) {
-        entry.imageRef = entry.imageRef.map(rewrite);
-      } else if (typeof entry.imageRef === 'string') {
-        entry.imageRef = rewrite(entry.imageRef);
-      }
-      if (entry.smallImage) entry.smallImage = rewrite(entry.smallImage);
-    }
-  }
-  if (data['map']) {
-    for (let trailId in data['map']) {
-      let trail = data['map'][trailId];
-      if (trail.route) {
-        for (let routeId in trail.route) {
-          let route = trail.route[routeId];
-          if (typeof route.imageRef === 'string') {
-            route.imageRef = rewrite(route.imageRef);
-          }
-          if (route.smallImage) route.smallImage = rewrite(route.smallImage);
-        }
-      }
-    }
-  }
-  if (data['historical']) {
-    for (let id in data['historical']) {
-      let entry = data['historical'][id];
-      if (typeof entry.imageRef === 'string') {
-        entry.imageRef = rewrite(entry.imageRef);
-      }
-    }
-  }
-}
-
 function getFFEntryDetails(dbName, floraFaunaData) {
   if (!floraFaunaData || !dbName) return undefined;
   return floraFaunaData[dbName] || undefined;

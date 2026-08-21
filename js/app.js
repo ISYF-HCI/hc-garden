@@ -6,7 +6,6 @@ document.addEventListener('alpine:init', () => {
     loading: true,
     error: null,
     currentRoute: 'map',
-    markers: {},
     showFilter: false,
     headerTitle: 'Map',
     filterSettings: { type: { flora: true, fauna: true }, trail: 'all', sortBy: 'alphabetical' },
@@ -109,16 +108,6 @@ document.addEventListener('alpine:init', () => {
     navigate(screen, hash) {
       window.history.pushState(null, '', hash);
       this._handleHash();
-    },
-
-    saveMarkers(markers) {
-      this.markers = { ...this.markers, ...markers };
-    },
-
-    openCallout(locationId) {
-      if (this.markers[locationId]) {
-        this.markers[locationId].openPopup();
-      }
     },
 
     _setMapVisible(visible) {
