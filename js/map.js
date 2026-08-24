@@ -32,7 +32,8 @@ document.addEventListener('alpine:init', () => {
         center: [1.326212, 103.805252],
         zoom: 16,
         minZoom: 15,
-        maxZoom: 20
+        maxZoom: 20,
+        zoomControl: false
       });
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -45,8 +46,9 @@ document.addEventListener('alpine:init', () => {
       this._birdMarkers = {};
       this._polygons = {};
       this._showBird = null;
-      this._type = { flora: true, fauna: true };
-      this._trail = 'all';
+      const fs = Alpine.store('app').filterSettings;
+      this._type = { ...fs.type };
+      this._trail = fs.trail;
 
       this._renderTrails(data);
       this._renderBirds(data);

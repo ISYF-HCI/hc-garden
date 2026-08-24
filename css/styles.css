@@ -100,18 +100,6 @@ img.onerror-fallback {
   object-fit: contain;
 }
 
-.filter-dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: white;
-  overflow-y: auto;
-}
-
-.filter-dialog::backdrop {
-  background: rgba(0,0,0,0.5);
-}
-
 .text-justify {
   text-align: justify;
 }
