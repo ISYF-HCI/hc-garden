@@ -1,13 +1,15 @@
 # Plan: Migrate from Vendored Dependencies to pnpm + Vite Build
 
+> **Revised 2026-08-24** to match the current tree (deps moved to `vendor/`, filter modal replaced by `map-filter-bar`, `rewriteUrls` deleted, dead components removed) and to fold in findings from the 2026-08-24 regression hunt: the `<body x-data>` gotcha, the inert service-worker scope bug, an SW caching-strategy flaw in the original draft, automated smoke tests as a deploy gate, and `templates/` placement under `public/`. Changes are marked inline where they alter original decisions.
+
 ## Motivation
 
-All JS/CSS dependencies (Alpine.js, Tailwind CSS, Leaflet) are currently vendored as full copies in `js/` and `css/`. This was done because CDN linking didn't work (likely GitHub Pages CSP or CORS issues). The result:
+All JS/CSS dependencies (Alpine.js, Tailwind CSS, Leaflet) are currently vendored as minified copies in `vendor/`. This was done because CDN linking didn't work (likely GitHub Pages CSP or CORS issues). The result:
 
-- **398KB** Tailwind CDN runtime that processes utility classes in the browser
-- **44KB** Alpine.js vendored copy
-- **144KB** Leaflet JS + **14KB** Leaflet CSS vendored copies
-- No dependency management, no version pinning via lockfile, no easy updates
+- **407KB** Tailwind Play CDN runtime that processes utility classes in the browser
+- **44KB** Alpine.js vendored copy (`3.14.9`)
+- **144KB** Leaflet JS + **14KB** Leaflet CSS vendored copies (`1.9.4`)
+- No dependency management, no version pinning via lockfile, no easy updates, no integrity/provenance for the committed binaries
 
 The goal is to use **pnpm** for dependency management and **Vite** for building, so dependencies are installed from npm and bundled at build time into optimized output.
 
@@ -25,11 +27,16 @@ src/utils.js                       assets/style-[hash].css (built Tailwind CSS)
 src/map.js                         assets/leaflet-[hash].js
 src/style.css                      assets/leaflet-[hash].css
 src/components/*.js                data.json
-public/data.json                   assets/  (images, fonts, maps — copied as-is)
-public/assets/**                   manifest.json
+templates/*.html                   templates/*.html (copied as-is, runtime-fetched)
+public/data.json                   manifest.json
+public/assets/**                   sw.js (service worker, root scope)
+public/sw.js
 ```
 
+> **2026-08-24 addition:** `templates/*.html` stays at the repo root as *source* (it is hand-edited HTML fetched at runtime via `fetch('templates/' + name + '.html')`), and must be copied into `dist/templates/` by the build. The original plan never placed the templates — without this, every route renders blank. Put them in `public/templates/` OR add `viteStaticCopy`; either way verify `dist/templates/map.html` exists before deploying.
+
 - **`src/`** — source JS and CSS (ES modules, Tailwind source)
+- **`templates/`** — runtime-fetched HTML fragments (unchanged paths at serve time)
 - **`public/`** — static assets copied as-is to `dist/`
 - **`dist/`** — built output, deployed to GitHub Pages via GitHub Actions
 
@@ -39,14 +46,15 @@ public/assets/**                   manifest.json
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `alpinejs` | `^3.14` | Alpine.js (ES module import instead of vendored CDN build) |
-| `leaflet` | `^1.9` | Leaflet maps (ES module import) |
+| `alpinejs` | `^3.14.9` | Alpine.js (ES module import instead of vendored build) |
+| `leaflet` | `^1.9.4` | Leaflet maps (ES module import) |
 | `tailwindcss` | `^3.4` | Tailwind CSS (build-time CSS generation) |
 | `postcss` | `^8` | CSS processing pipeline |
 | `autoprefixer` | `^10` | Vendor prefix insertion |
 | `vite` | `^6` | Build tool and dev server |
+| `playwright-core` | latest | Smoke tests (dev-only, gates deploys) |
 
-All as devDependencies except `alpinejs` and `leaflet` which are runtime dependencies (but since this is a static site, everything is devDependencies really).
+Everything is effectively a devDependency since this is a static site — nothing ships in `node_modules`.
 
 ---
 
@@ -66,50 +74,45 @@ All as devDependencies except `alpinejs` and `leaflet` which are runtime depende
 | `src/app.js` | Alpine store (converted from `js/app.js`) |
 | `src/utils.js` | Helper functions (converted from `js/utils.js`) |
 | `src/map.js` | Leaflet map (converted from `js/map.js`) |
-| `src/components/*.js` | 5 active Alpine components (converted from `js/components/`) |
+| `src/components/map-filter-bar.js` | Converted from `js/components/` |
+| `src/components/ff-list.js` | Converted from `js/components/` |
+| `src/components/ff-entry.js` | Converted from `js/components/` |
+| `src/components/clickable-image.js` | Converted from `js/components/` |
 | `public/data.json` | Moved from root |
 | `public/manifest.json` | Moved from root |
 | `public/.nojekyll` | Moved from root |
 | `public/assets/**` | Moved from `assets/` |
-| `public/service-worker.js` | Simplified service worker at root level (no hardcoded URL list) |
-| `.github/workflows/deploy.yml` | GitHub Actions: build + deploy to Pages |
+| `public/templates/**` | Copied from `templates/` (runtime-fetched fragments) |
+| `public/sw.js` | Simplified service worker at root level (see SW section) |
+| `tests/smoke.test.js` | Automated boot/render smoke test (deploy gate) |
+| `.github/workflows/deploy.yml` | GitHub Actions: test + build + deploy to Pages |
 
 ### Modified Files
 
 | File | Changes |
 |------|---------|
-| `index.html` | Remove vendored `<script>` tags, remove `css/leaflet.css` link, keep font links, add `<script type="module" src="/src/main.js">`, update SW registration |
+| `index.html` | Remove vendored `<script>`/`<link>` tags, add `<script type="module" src="/src/main.js">`, update SW registration to `/sw.js`. **Keep `<body ... x-data>` — see Risk: silent non-init** |
 | `.gitignore` | Add `node_modules/`, `dist/` |
+| `AGENTS.md` / `README.md` | Rewrite local-dev instructions (`pnpm i && pnpm dev`), architecture section, remove "no build step" claims |
 
 ### Removed Files
 
 | File | Reason |
 |------|--------|
-| `js/alpine.min.js` | Replaced by `alpinejs` npm package |
-| `js/tailwind.js` | Replaced by build-time Tailwind CSS |
-| `js/leaflet.js` | Replaced by `leaflet` npm package |
-| `css/leaflet.css` | Replaced by `leaflet` npm package |
-| `js/components/lightbox.js` | Dead code — `index.html` never uses `x-data="lightbox"` |
-| `js/components/overview.js` | Dead code — `index.html` never uses `x-data="overview"` |
-| `js/app.js` | Moved to `src/app.js` (ES module) |
-| `js/utils.js` | Moved to `src/utils.js` (ES module) |
-| `js/map.js` | Moved to `src/map.js` (ES module) |
-| `js/components/sidebar.js` | Moved to `src/components/sidebar.js` (ES module) |
-| `js/components/filter-modal.js` | Moved to `src/components/filter-modal.js` (ES module) |
-| `js/components/ff-list.js` | Moved to `src/components/ff-list.js` (ES module) |
-| `js/components/ff-entry.js` | Moved to `src/components/ff-entry.js` (ES module) |
-| `js/components/clickable-image.js` | Moved to `src/components/clickable-image.js` (ES module) |
+| `vendor/alpine.min.js` | Replaced by `alpinejs` npm package |
+| `vendor/tailwind.js` | Replaced by build-time Tailwind CSS |
+| `vendor/leaflet.js`, `vendor/leaflet.css` | Replaced by `leaflet` npm package |
+| `js/app.js`, `js/utils.js`, `js/map.js` | Moved to `src/` (ES modules) |
+| `js/components/*.js` | Moved to `src/components/` |
 | `css/styles.css` | Merged into `src/style.css` |
-| `data.json` | Moved to `public/data.json` |
-| `manifest.json` | Moved to `public/manifest.json` |
-| `.nojekyll` | Moved to `public/.nojekyll` |
-| `assets/**` | Moved to `public/assets/` |
+| `data.json`, `manifest.json`, `.nojekyll`, `assets/**` | Moved to `public/` |
+| `js/service-worker.js` | Replaced by root-scope `public/sw.js` |
 
 ---
 
 ## ES Module Conversion
 
-The biggest code change is converting from global-scope `<script>` tags to ES module `import`/`export`. Each file currently relies on globals (`Alpine`, `L`, `parseRoute`, `HEADER_TITLES`, etc.). These become explicit imports.
+The biggest code change is converting from global-scope `<script>` tags to ES module `import`/`export`. Each file currently relies on globals (`Alpine`, `L`, `parseRoute`, `HEADER_TITLES`, etc.). These become explicit imports. **Side benefit:** the entire "script load order matters" failure class documented in AGENTS.md disappears — import order in `main.js` is enforced by the bundler.
 
 ### `src/utils.js` — add exports
 
@@ -117,85 +120,61 @@ The biggest code change is converting from global-scope `<script>` tags to ES mo
 // Existing functions stay the same, just add export keyword:
 export function haversineDistance(lat1, lon1, lat2, lon2) { ... }
 export function formatSciName(sciname) { ... }
-export function rewriteUrls(data) { ... }
+export function convertImgurURL(url, size) { ... }
 export function getFFEntryDetails(dbName, floraFaunaData) { ... }
 export function parseRoute(hash) { ... }
-export function getHeaderTitle(route, data) { ... }
 export const HEADER_TITLES = { ... };
 ```
+
+> **2026-08-24 correction:** the original draft listed `rewriteUrls()` here with a note to keep it as dead code. It was deleted outright in commit `79c459e` — do not resurrect it. Imgur URL sizing goes through `convertImgurURL`, which components call directly.
 
 ### `src/app.js` — import from utils, register store
 
 ```js
 import Alpine from 'alpinejs';
-import { parseRoute, HEADER_TITLES, getHeaderTitle } from './utils.js';
+import { parseRoute, HEADER_TITLES } from './utils.js';
 
 Alpine.store('app', {
-  // ... same store definition, now has access to imported functions
+  // ... same store definition
 });
 ```
-
-Note: `rewriteUrls` exists in `utils.js` but is currently dead code — the store init does not call it. Keep the export for potential future use but do not import it here.
 
 No more `document.addEventListener('alpine:init', ...)` wrapper — the entry point controls load order.
 
 ### `src/components/*.js` — import Alpine + utils
 
-Each component file changes from:
+Each component changes from the `alpine:init` wrapper pattern to explicit imports:
 
 ```js
-// OLD: relies on global Alpine, parseRoute, HEADER_TITLES, etc.
-document.addEventListener('alpine:init', () => {
-  Alpine.data('sidebar', () => ({ ... }));
-});
-```
-
-to:
-
-```js
-// NEW: explicit imports
 import Alpine from 'alpinejs';
 import { parseRoute, HEADER_TITLES } from '../utils.js';
 
-Alpine.data('sidebar', () => ({ ... }));
+Alpine.data('ffList', () => ({ ... }));
 ```
 
-### `src/map.js` — import Leaflet + utils
-
-```js
-import Alpine from 'alpinejs';
-import L from 'leaflet';
-import { HEADER_TITLES } from './utils.js';
-
-Alpine.data('mapLegend', () => ({ ... }));
-```
+Components to convert (current set): `map-filter-bar`, `ff-list`, `ff-entry`, `clickable-image`.
 
 ### `src/main.js` — entry point
 
 ```js
 import Alpine from 'alpinejs';
+import 'leaflet/dist/leaflet.css';
 import './style.css';
 
-// Register stores and components (they register themselves on import)
+import './utils.js';       // parseRoute etc. (also imported explicitly per-module)
 import './app.js';
-import './utils.js';
-import './components/sidebar.js';
-import './components/filter-modal.js';
+import './components/map-filter-bar.js';
 import './components/ff-list.js';
 import './components/ff-entry.js';
 import './components/clickable-image.js';
 import './map.js';
 
-// Import Leaflet CSS
-import 'leaflet/dist/leaflet.css';
-
-// Start Alpine (replaces the deferred CDN script)
-Alpine.start();
+Alpine.start();            // replaces deferred auto-start; registration happens first
 ```
 
-Note: `lightbox.js` and `overview.js` are dead code — they define `Alpine.data('lightbox')` and `Alpine.data('overview')` but `index.html` never uses `x-data="lightbox"` or `x-data="overview"`. The lightbox UI is inlined in `ff-entry.js` and the overview section uses `x-data="clickableImage"`. These files are **not imported** and can be deleted.
+Key difference: **we call `Alpine.start()` explicitly** instead of relying on the deferred CDN auto-start.
 
-Key difference: **we call `Alpine.start()` explicitly** instead of relying on the CDN auto-start. This gives us control over when Alpine initializes — all stores and components are registered first.
+> **2026-08-24 warning — silent non-init:** during conversion, `<body x-data>` in `index.html` is **load-bearing**: it is the only Alpine component root for everything outside `templates/` (loading/error overlays, header, nav). Removing it does not throw anywhere — directives outside any `x-data` ancestor are silently never initialized, and the error overlay renders permanently on top of the app (this exact regression shipped as `79c459e` and was fixed in `3bce9c4`). Keep `x-data` on body in the rewritten `index.html`, or give the shell wrapper its own root. The smoke test below asserts on computed DOM precisely so this class of bug cannot ship again.
 
 ---
 
@@ -207,7 +186,8 @@ Key difference: **we call `Alpine.start()` explicitly** instead of relying on th
 export default {
   content: [
     './index.html',
-    './src/**/*.{js,jsx,ts,tsx}',
+    './templates/*.html',        // runtime-fetched fragments carry many utility classes
+    './src/**/*.{js,jsx}',
   ],
   theme: {
     extend: {},
@@ -216,40 +196,20 @@ export default {
 };
 ```
 
-### `src/style.css`
-
-```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Custom styles (merged from css/styles.css) */
-@font-face {
-  font-family: 'Precious';
-  src: url('/assets/fonts/Precious.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-@keyframes pulse-ring { ... }
-.leaflet-container { ... }
-/* ... rest of custom styles ... */
-```
-
-Note: font URLs use absolute paths (`/assets/fonts/...`) because they reference files in `public/`.
+> **2026-08-24 correction:** the original `content` array scanned only `index.html` + `src/`. Most utility classes live in `templates/*.html`; omitting them produces broken styling on every route except the shell.
 
 ### What changes for Tailwind
 
-- **Before**: 398KB `tailwind.js` runs in the browser, processes classes at runtime
-- **After**: `tailwindcss` CLI scans HTML/JS for used classes, generates ~10-30KB CSS at build time
+- **Before**: 407KB `vendor/tailwind.js` runs in the browser, processes classes at runtime (Play CDN is officially "not for production")
+- **After**: `tailwindcss` scans HTML/JS for used classes, generates ~10–30KB CSS at build time
 - **No functional change** — same utility classes, same output
-- **Build-time scanning** picks up classes in JS template literals (e.g., the legend HTML in `map.js`), so no safelist is needed
+- **Build-time scanning** picks up classes in JS template literals (e.g., legend HTML in `map.js`), so no safelist is needed
+
+Custom styles from `css/styles.css` merge into `src/style.css` below the `@tailwind` directives; font `@font-face` URLs become absolute (`/assets/fonts/...`) since fonts live in `public/`.
 
 ---
 
 ## Vite Configuration
-
-### `vite.config.js`
 
 ```js
 import { defineConfig } from 'vite';
@@ -261,34 +221,24 @@ export default defineConfig({
     emptyOutDir: true,
     assetsInlineLimit: 0, // don't inline any assets as base64
   },
-};
+});
 ```
 
-Using `base: './'` ensures all asset URLs in the built HTML are relative (e.g., `assets/main-abc123.js` instead of `/assets/main-abc123.js`). This is required for GitHub Pages deployment at `https://<user>.github.io/<repo>/`.
-
-Vite automatically:
-- Processes `index.html` as entry point
-- Bundles `<script type="module" src="/src/main.js">` and its imports
-- Processes CSS imports (Tailwind, Leaflet CSS)
-- Copies `public/` to `dist/`
-- Adds hashed filenames for cache busting
+Vite automatically processes `index.html`, bundles the module graph, compiles Tailwind, and copies `public/` to `dist/`. Hashed filenames give cache busting for free.
 
 ---
 
 ## Service Worker
 
-The current service worker hardcodes 32 file paths for pre-caching. With Vite's hashed output filenames, this approach breaks. The current SW also has bugs — it tries to cache `README.md`, `js/service-worker.js` itself, and files in `assets/images/` which are gitignored.
+> **2026-08-24 revision — two fixes to the original draft:**
 
-**Solution**: Place the service worker at root level (`public/service-worker.js`) and simplify to a fetch-first caching strategy with no pre-cache list. Files get cached on first visit and served from cache on subsequent visits. This still provides full offline support after the first load.
-
-**Important**: The service worker must be at the root of the deployed site (not in a subdirectory like `js/`) because the browser defaults the SW scope to the directory containing the SW file. Placing it at `public/service-worker.js` ensures it controls the entire site.
+1. **Scope discovery:** today's SW lives at `js/service-worker.js`, so its default scope is `/js/`. It never controls pages at `/`, meaning the PWA offline story is currently inert (verified empirically 2026-08-24: `navigator.serviceWorker.controller === null`). Moving the SW to root (`public/sw.js`) genuinely fixes this — keep that part of the plan.
+2. **Strategy flaw in the original draft:** its fetch handler was network-first only for documents and **cache-first for everything else**. At root scope that freezes `data.json` and `templates/*.html` at first-visit state forever (cache name only changes when you remember to bump it). Content updates would never reach installed PWAs. Fix: treat mutable app data as network-first.
 
 ```js
-const CACHE_NAME = 'hc-garden-v4';
+const CACHE_NAME = 'hc-garden-v5'; // bump on every deploy-affecting change
 
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-});
+self.addEventListener('install', (e) => self.skipWaiting());
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -300,9 +250,14 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
 
-  // Network-first for HTML
-  if (e.request.headers.get('accept')?.includes('text/html')) {
+  // Mutable app data: network-first (documents, JSON, templates)
+  const mutable =
+    (e.request.headers.get('accept') || '').includes('text/html') ||
+    url.pathname.endsWith('.json') ||
+    url.pathname.includes('/templates/');
+  if (mutable) {
     e.respondWith(
       fetch(e.request).then((res) => {
         const clone = res.clone();
@@ -313,33 +268,69 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Cache-first for everything else
+  // Immutable hashed/static assets: cache-first
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(e.request).then((res) => {
-        if (res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-        }
-        return res;
-      });
-    })
+    caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+      if (res.ok) {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+      }
+      return res;
+    }))
   );
 });
+```
+
+No precache list — files populate the cache on first visit. With hashed asset filenames + network-first mutable data, staleness requires no manual cache bumps.
+
+---
+
+## Automated Smoke Test (new phase)
+
+The 2026-08-24 regression (`<body x-data>` removed as "dead code") produced a healthy store with a dead DOM: no exception, correct state, invisible app. Only a test asserting on **rendered/computed DOM** catches that class — store/unit/component-level assertions all pass. This also delivers the TODO item "playwright tests".
+
+`tests/smoke.test.js` (Node's built-in runner + playwright-core driving real Chrome):
+
+```js
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+test('app boots and binds the shell', async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const page = await browser.newPage();
+  await page.goto(process.env.BASE_URL || 'http://localhost:8080/');
+  await page.waitForTimeout(1500);
+
+  await expect(await page.getByText('Retry')).toBeHidden();     // error overlay not stuck
+  await expect(await page.locator('header h1')).toHaveText(/./); // x-text bound
+  await page.click('nav a[href="#catalog"]');
+  await expect(await page.locator('#route-catalog')).toBeVisible();
+  await browser.close();
+});
+```
+
+Rules learned the hard way: bootstrap through the real entry point (no harness-provided Alpine roots), assert visibility/text, never store internals.
+
+`package.json` scripts:
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve:dist": "python3 -m http.server 8080 --directory dist",
+    "test": "node --test tests/"
+  }
+}
 ```
 
 ---
 
 ## GitHub Pages Deployment
 
-### Before (manual)
-Push to `main` → GitHub Pages serves root `/` directly.
-
-### After (GitHub Actions)
-Push to `main` → GitHub Actions runs `pnpm install && pnpm build` → deploys `dist/` to Pages.
-
-### `.github/workflows/deploy.yml`
+Push to `main` → Actions runs **tests → build → deploy**. Tests gate deploys: a dependency upgrade that breaks boot fails CI instead of shipping.
 
 ```yaml
 name: Deploy to GitHub Pages
@@ -369,6 +360,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
+        env:
+          BASE_URL: http://localhost:4173   # vite preview serves dist/
+      - run: pnpm preview & sleep 2 && pnpm test   # or fold preview+test into one step
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -384,119 +380,43 @@ jobs:
         uses: actions/deploy-pages@v4
 ```
 
----
-
-## Package.json Scripts
-
-```json
-{
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  }
-}
-```
-
-- `pnpm dev` — local dev server with hot reload
-- `pnpm build` — build to `dist/`
-- `pnpm preview` — preview the built output locally
+*(Final YAML needs one tidy pass: run `vite preview` as a background service, aim `BASE_URL` at it, then test — ordering shown here is indicative.)*
 
 ---
 
 ## Implementation Steps
 
-### Step 1: Initialize pnpm project
-- Create `package.json`
-- Run `pnpm add alpinejs leaflet`
-- Run `pnpm add -D vite tailwindcss postcss autoprefixer`
-
-### Step 2: Create build configuration
-- Create `vite.config.js`
-- Create `tailwind.config.js`
-- Create `postcss.config.js`
-
-### Step 3: Create `src/` directory structure
-- Create `src/main.js` (entry point)
-- Create `src/style.css` (Tailwind + custom styles merged from `css/styles.css`)
-
-### Step 4: Convert JS files to ES modules
-- Convert `js/utils.js` → `src/utils.js` (add `export` keywords)
-- Convert `js/app.js` → `src/app.js` (import Alpine + utils, remove `alpine:init` wrapper)
-- Convert `js/map.js` → `src/map.js` (import Alpine + L + utils)
-- Convert `js/components/sidebar.js` → `src/components/sidebar.js` (import Alpine + utils)
-- Convert `js/components/filter-modal.js` → `src/components/filter-modal.js` (import Alpine)
-- Convert `js/components/ff-list.js` → `src/components/ff-list.js` (import Alpine + utils)
-- Convert `js/components/ff-entry.js` → `src/components/ff-entry.js` (import Alpine + utils)
-- Convert `js/components/clickable-image.js` → `src/components/clickable-image.js` (import Alpine + utils)
-- Each file: remove `document.addEventListener('alpine:init', ...)` wrapper, add imports
-- **Delete** `js/components/lightbox.js` and `js/components/overview.js` (dead code — unused by `index.html`)
-
-### Step 5: Create `public/` directory
-- Move `data.json` → `public/data.json`
-- Move `manifest.json` → `public/manifest.json`
-- Move `.nojekyll` → `public/.nojekyll`
-- Move `assets/` → `public/assets/`
-- Create simplified `public/service-worker.js` (at root level, not in `js/`)
-
-### Step 6: Update `index.html`
-- Remove vendored `<script>` tags: `js/alpine.min.js`, `js/tailwind.js`, `js/leaflet.js`
-- Remove vendored `<link>` tag: `css/leaflet.css` (Leaflet CSS now imported via JS)
-- **Keep** `<link>` tags for `assets/fonts/google/lato.css` and `assets/fonts/google/material-icons.css` — these are self-hosted font definitions, not vendored dependencies
-- Add `<script type="module" src="/src/main.js"></script>` (replaces all JS script tags)
-- Update service worker registration to point to `/service-worker.js` (root level)
-
-### Step 7: Update `.gitignore`
-- Add `node_modules/`
-- Add `dist/`
-
-### Step 8: Clean up vendored files
-- Delete `js/alpine.min.js`, `js/tailwind.js`, `js/leaflet.js`
-- Delete `css/leaflet.css`, `css/styles.css`
-- Delete old `js/` directory (now in `src/`)
-- Delete old `assets/` directory (now in `public/assets/`)
-
-### Step 9: Create GitHub Actions workflow
-- Create `.github/workflows/deploy.yml`
-
-### Step 10: Test
-- Run `pnpm dev` and verify all screens work
-- Run `pnpm build` and verify `dist/` output
-- Verify `dist/index.html` uses relative asset paths (no leading `/`)
-- Verify `dist/service-worker.js` exists at root level
-- Run `pnpm preview` and verify built site works
-- Test service worker offline support
-- Verify map, species detail, search, filters all work
-- Verify `manifest.json` paths work correctly in the built output
+1. **Init pnpm project** — `package.json`, `pnpm add alpinejs leaflet`, `pnpm add -D vite tailwindcss postcss autoprefixer playwright-core`
+2. **Build configuration** — `vite.config.js`, `tailwind.config.js` (include `templates/*.html`), `postcss.config.js`
+3. **Create `src/`** — `main.js`, `style.css` (Tailwind + merged `css/styles.css`)
+4. **Convert JS to ES modules** — `utils.js` (exports, no `rewriteUrls`), `app.js`, `map.js`, components: `map-filter-bar`, `ff-list`, `ff-entry`, `clickable-image`. Remove `alpine:init` wrappers; **preserve `<body x-data>`**
+5. **Create `public/`** — move `data.json`, `manifest.json`, `.nojekyll`, `assets/`; copy `templates/` → `public/templates/`; write root-scope `public/sw.js` (network-first for mutable data)
+6. **Update `index.html`** — single module script, `/sw.js` registration, relative paths kept, `x-data` kept
+7. **Smoke test** — `tests/smoke.test.js` per above; green locally against `pnpm preview`
+8. **CI workflow** — test-gated deploy YAML
+9. **Cleanup** — delete `vendor/`, old `js/`, `css/styles.css`; `.gitignore` += `node_modules/`, `dist/`
+10. **Docs** — rewrite AGENTS.md (architecture, local dev, gotchas: delete script-order + SW-precache + vendoring notes; add x-data + SW-scope notes) and README
+11. **Verify** — `pnpm dev` all routes; `pnpm build` → check `dist/templates/*.html` exist, asset paths relative; `pnpm preview` + `pnpm test`; SW offline re-visit; PWA install flow; map/filters/species/history/info manual pass
 
 ---
 
 ## Risk Areas
 
-1. **Tailwind safelist**: All Tailwind classes in the codebase are hardcoded strings (including those in JS template literals in `map.js`). Tailwind's content scanner picks these up automatically. No safelist needed.
-
-2. **Alpine `alpine:init` event removal**: Currently all components register via `document.addEventListener('alpine:init', ...)`. With ES modules, we import them before calling `Alpine.start()`, so the event wrapper is no longer needed. The registration happens at import time.
-
-3. **Leaflet CSS path**: Leaflet CSS references image assets (marker icons) via relative URLs. When imported via Vite via `import 'leaflet/dist/leaflet.css'`, Vite resolves these paths correctly.
-
-4. **Font paths in CSS**: The `@font-face` for Precious uses `url('/assets/fonts/Precious.ttf')`. This works because `public/assets/fonts/Precious.ttf` is copied to `dist/assets/fonts/Precious.ttf` by Vite. The absolute path is correct for both dev and production.
-
-5. **Service worker scope**: The service worker is placed at `public/service-worker.js` (root level). This ensures it controls the entire site scope, not just a subdirectory.
-
-6. **Relative paths in `index.html`**: All asset references must remain relative (no leading `/`) for subdirectory deployment on GitHub Pages. Vite's `base: './'` config ensures built asset URLs are relative.
-
-7. **Imgur dependency**: All 569 images load from imgur.com at runtime. `data.json` contains imgur URLs and the `rewriteUrls` function (currently dead code) can convert them to local `assets/` paths. If imgur blocks requests, images break. This is a pre-existing issue, not introduced by the migration.
-
-8. **`window._userLat` / `window._userLon` globals**: These are set by `ff-list.js` (geolocation) and read by `filter-modal.js` (distance sort check). They are intentionally on `window` for cross-component communication and do not need ES module conversion — they work the same way in module context.
+1. **Silent non-init regressions**: Alpine directives outside `x-data` roots fail invisibly (the `3bce9c4` incident). Mitigated by keeping `x-data` on body + DOM-asserting smoke test.
+2. **Templates pathing**: `fetch('templates/…')` is root-relative; `public/templates/` preserves this in both dev and build. Verify `dist/templates/` before first Pages deploy.
+3. **SW scope + staleness**: root scope makes the SW finally control `/` — which is exactly why mutable-data caching must be network-first, or PWA users see frozen content.
+4. **Leaflet CSS assets**: marker icon images referenced by `leaflet.css` resolve correctly via Vite's `import 'leaflet/dist/leaflet.css'`.
+5. **Relative base paths**: `base: './'` keeps subdirectory GH Pages URLs working; verify built HTML has no leading-`/` asset refs.
+6. **Tailwind content coverage**: classes come from `index.html`, `templates/*.html`, and JS string literals; scanner covers all three once configured.
+7. **`window._userLat` / `window._userLon` globals**: intentional cross-component channel; works unchanged in module context.
+8. **Imgur image dependency**: pre-existing runtime dependency on imgur.com for species imagery; unaffected by this migration.
 
 ---
 
 ## Expected Outcome
 
-- **No vendored dependency files** in the repository
-- **Dependencies managed via pnpm** with a lockfile for reproducible installs
-- **Build step** produces optimized output in `dist/`
-- **Smaller bundle**: Tailwind CSS drops from 398KB runtime to ~10-30KB build-time CSS
-- **Automatic deployment** via GitHub Actions on push to `main`
-- **Dev server** with hot reload for local development (`pnpm dev`)
-- **Same functionality** — no user-facing changes
+- No vendored dependency blobs; npm + lockfile as source of truth (TODO: "proper dependency management" ✅)
+- Build-time Tailwind: ~407KB runtime script → ~10–30KB static CSS
+- Root-scoped, correctly-strategized service worker: working offline support that still receives content updates
+- Test-gated deploys: dependency upgrades verified by automated smoke suite (TODO: "playwright tests" ✅)
+- Same functionality, same URLs, no user-facing changes
