@@ -31,21 +31,25 @@ One horizontally scrollable chip row floating over the top of `#map-container` (
 Promote `$store.app.filterSettings` to the single source of truth:
 
 - Controls **render** from the store (Alpine reactivity keeps them in sync no matter who wrote last).
-- Controls **write** via a commit helper that replaces the whole object (keeps reactivity simple) and then dispatches `filter-changed`. The event contract stays because `map.js` consumes it imperatively (Leaflet layer add/remove can't be reactive).
+- Controls **write** via one shared commit helper that lives on the store itself (`commitFilterSettings(patch)`, below) — it replaces the whole object (keeps reactivity simple) and then dispatches `filter-changed`. The event contract stays because `map.js` consumes it imperatively (Leaflet layer add/remove can't be reactive).
 - Declarative consumers (chips here, catalog controls/list per the companion plan) read reactively from the store — no event round-trip needed for them.
 
 ```js
-_commit(patch) {
-  const s = Alpine.store('app').filterSettings;
+// added to the Alpine.store('app') definition in js/app.js
+// (single shared writer — both pages call this; do not duplicate locally)
+commitFilterSettings(patch) {
+  const s = this.filterSettings;
   const next = {
     type: { ...s.type, ...(patch.type || {}) },
     trail: patch.trail !== undefined ? patch.trail : s.trail,
-    sortBy: s.sortBy
+    sortBy: patch.sortBy !== undefined ? patch.sortBy : s.sortBy
   };
-  Alpine.store('app').filterSettings = next;
+  this.filterSettings = next;
   window.dispatchEvent(new CustomEvent('filter-changed', { detail: { ...next, type: { ...next.type } } }));
 }
 ```
+
+The spread-copy of `type` in the event detail is load-bearing: `map.js:17` caches `e.detail.type` by reference.
 
 ## Changes Required
 
@@ -55,9 +59,9 @@ Add the chip bar inside `#map-container`, before the legend in DOM order:
 
 ```html
 <div id="map-filter-bar" x-data="mapFilterBar"
-     class="absolute top-2 left-3 right-3 z-20 flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+     class="absolute top-2 left-3 right-3 z-20 flex items-center gap-1.5 overflow-x-auto scrollbar-hide touch-pan-x">
   <template x-for="opt in typeOptions" :key="opt.id">
-    <button @click="toggleType(opt.id)"
+    <button @click="toggleType(opt.id)" :aria-pressed="settings.type[opt.id]"
             class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border"
             :class="settings.type[opt.id] ? 'bg-blue-500 text-white border-blue-500' : 'bg-white/90 text-gray-700 border-gray-200'">
       <span x-text="opt.name"></span>
@@ -102,7 +106,7 @@ document.addEventListener('alpine:init', () => {
     setTrail(id) {
       this._commit({ trail: id });
     },
-    _commit(patch) { /* see contract above */ }
+    _commit(patch) { Alpine.store('app').commitFilterSettings(patch); }
   }));
 });
 ```
@@ -131,7 +135,9 @@ this._type = { ...fs.type };
 this._trail = fs.trail;
 ```
 
-This fixes the desync bug (a filter set on the catalog page now survives the trip to the map). The `filter-changed` listener at lines 16–20 stays as-is.
+This fixes the desync bug — which is worse than a mismatch: `_initMap()` runs on the *first* map visit, so filters changed on the catalog page before ever opening the map are actively clobbered today. The `filter-changed` listener at lines 16–20 stays as-is.
+
+Also add `zoomControl: false` to the `L.map()` options (`js/map.js:31–36`). Leaflet's default +/− control renders at the top-left — exactly where the chip strip lands — and being covered by it makes the control untappable. Pinch-zoom and double-tap remain (mobile-first PWA; `maximum-scale=1.0` already set at `index.html:5`) and desktop keeps scroll-wheel/double-click zoom. If desktop +/- buttons turn out to be missed, revisit with a custom-placed control — out of scope here.
 
 ### `css/styles.css`
 
@@ -147,15 +153,23 @@ In the precache list: replace `"js/components/filter-modal.js"` (line 97) with `
 - **Landscape PWA mode**: header shrinks to 40px (`css/styles.css:129–142`); the chip row still fits below it — verify visually.
 - **Stacking**: chips sit at z-20 over `#route-map` (z-0); Leaflet popups render inside the container so they'll pass under the strip — acceptable.
 - **Pre-existing quirk**: legend still lists trails whose markers are filtered out. Out of scope.
-- If the catalog pills plan lands first, it may perform parts of the shared teardown instead — whichever lands second skips the duplicated steps.
+- **Empty-map guard UX**: the guard is a silent no-op by design; if it feels unresponsive in testing, add a brief shake or toast later.
+- **Accessibility**: chips expose state via `aria-pressed`; color alone isn't a sufficient state indicator.
+
+## Sequencing
+
+This plan and the companion catalog plan (`2026-08-24_catalog_filter_toolbar_pills.md`) share teardown targets (gear button, modal block, `showFilter`, script/CSS/SW entries). **Land both plans together in one PR**, performing the shared teardown once. Do NOT ship this plan alone: catalog's trail/sort UI exists only inside the modal today, so removing the modal without shipping the catalog pills would leave the catalog page filterless. Conversely, catalog-first would leave the map with no filter UI at all.
+
+If implementing sequentially despite this, keep the modal intact until both replacement UIs exist.
 
 ## Implementation Steps
 
-1. Add `js/components/map-filter-bar.js`.
-2. Update `templates/map.html` with the chip bar.
-3. Wire into `index.html` (script swap, remove gear button + modal block).
-4. Clean up `js/app.js` (`showFilter`), `css/styles.css` (dialog rules), seed `js/map.js` from the store.
-5. Update `js/service-worker.js` precache list, bump cache version.
+1. Add `commitFilterSettings()` to the store in `js/app.js`.
+2. Add `js/components/map-filter-bar.js`.
+3. Update `templates/map.html` with the chip bar.
+4. Wire into `index.html` (script swap, remove gear button + modal block).
+5. Clean up `js/app.js` (`showFilter`), `css/styles.css` (dialog rules), update `js/map.js` (store seeding + `zoomControl: false`).
+6. Update `js/service-worker.js` precache list, bump cache version.
 
 ## Verification
 

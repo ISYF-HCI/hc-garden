@@ -30,7 +30,9 @@ The filter modal covers the screen when opened over the catalog, and its Type se
 
 ## Filter state contract (shared with the map plan)
 
-`$store.app.filterSettings` is the single source of truth. Declarative consumers read reactively from the store (no event round-trip); writers replace the whole object and dispatch `filter-changed` for imperative consumers (`map.js`). Alpine tracks dependencies through getter chains fine because writers always replace the entire object.
+`$store.app.filterSettings` is the single source of truth. Declarative consumers read reactively from the store (no event round-trip); the single writer is `Alpine.store('app').commitFilterSettings(patch)` — defined in `js/app.js` per the companion map plan, which replaces the whole object and dispatches `filter-changed` for imperative consumers (`map.js`). Do not duplicate that helper locally; this plan's `_commit()` just delegates to it. Alpine tracks dependencies through getter chains fine because the helper always replaces the entire object.
+
+Note: use `:value="trail"` + `@change` on the select, **not** `x-model` — `trail` is a getter-only property, and `x-model`'s compiled assignment against it fails silently (non-strict mode no-op). Explicit binding keeps intent clear and version-proof.
 
 ## Changes Required
 
@@ -43,7 +45,7 @@ The filter modal covers the screen when opened over the catalog, and its Type se
 <!-- Filter row -->
 <div class="flex items-center gap-2 px-3 py-2 border-b border-gray-200">
   <div class="relative flex-1 max-w-[180px]">
-    <select x-model="trail" @change="setTrail($event.target.value)"
+    <select :value="trail" @change="setTrail($event.target.value)"
             class="w-full appearance-none bg-gray-100 rounded-full pl-3 pr-8 py-1.5 text-sm text-gray-700 outline-none">
       <option value="all">All trails</option>
       <option value="trail-01">Jing Xian</option>
@@ -87,16 +89,7 @@ get activeType() {
 get trail() { return this._fs.trail; },
 get sortBy() { return this._fs.sortBy; },
 
-_commit(patch) {
-  const s = this._fs;
-  const next = {
-    type: { ...s.type, ...(patch.type || {}) },
-    trail: patch.trail !== undefined ? patch.trail : s.trail,
-    sortBy: patch.sortBy !== undefined ? patch.sortBy : s.sortBy
-  };
-  Alpine.store('app').filterSettings = next;
-  window.dispatchEvent(new CustomEvent('filter-changed', { detail: { ...next, type: { ...next.type } } }));
-},
+_commit(patch) { Alpine.store('app').commitFilterSettings(patch); },
 
 setActiveType(label) {
   const map = {
@@ -133,7 +126,9 @@ function showToast(message, duration = 2500) {
   if (!el) {
     el = document.createElement('div');
     el.id = 'toast';
-    el.className = 'fixed left-1/2 bottom-20 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-gray-800 text-white text-sm shadow-lg transition-opacity duration-300 pointer-events-none';
+    el.setAttribute('aria-live', 'polite');
+    el.className = 'fixed left-1/2 bottom-[calc(5rem+env(safe-area-inset-bottom))] -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-gray-800 text-white text-sm shadow-lg transition-opacity duration-300 pointer-events-none';
+    el.style.opacity = '0';
     document.body.appendChild(el);
   }
   el.textContent = message;
@@ -143,32 +138,40 @@ function showToast(message, duration = 2500) {
 }
 ```
 
-(No extra markup needed — created on first use. Sits above the tab bar at z-40.)
+(No extra markup needed — created on first use. Sits above the tab bar including `env(safe-area-inset-bottom)`; starts at opacity 0 so each appearance fades in.)
 
 ### Service worker
 
-No precache changes for this plan alone: no files added or removed (`utils.js` is already cached). If performing the shared teardown, apply the swap/bump from the map plan.
+Bump `CACHE_NAME` (`js/service-worker.js:1`) unconditionally. Even though this plan alone adds/removes no files, the SW serves JS cache-first (fetch handler, `js/service-worker.js:55–66`), so edited `js/utils.js` and `js/components/ff-list.js` stay stale for returning clients without a bump — worst case, a cached `utils.js` without `showToast` throws a `ReferenceError` on the Distance toggle. Only `*.html` requests are network-first.
 
 ## Risks
 
 - **Reactivity via getters**: safe here because every write replaces the whole `filterSettings` object, firing property-level subscriptions. Don't mutate nested fields in place.
 - **Scroll refactor**: making the inner list the sole scroller changes keyboard/scroll behavior slightly on iOS; test search focus doesn't cause double-jump scrolling.
+- **Layout side effect (intentional)**: the segmented control + search bar currently scroll away with content; after the flex refactor they stay pinned above the list. Verify this feels right.
 - **Behavior change (intentional)**: type filter now syncs between catalog segmented control and map chips; previously each was isolated.
 - **Trail select vs long names**: short labels are hardcoded, mirroring current modal options; ids are what filtering matches on (`details.locations.includes(trail)` substring check unaffected by labels).
+- **Toast message on denied permission**: if geolocation permission is permanently denied, "Still finding your location" would repeat misleadingly — pre-existing flaw inherited from the old alert; optional follow-up to differentiate denial from pending.
+
+## Sequencing
+
+**Land together with `2026-08-24_map_filter_chip_row.md` (single PR).** The shared teardown (gear button, modal block, `showFilter`, script/CSS/SW entries) must be performed exactly once. Shipping this plan alone removes the modal — the map's only filter UI — before the chips exist; shipping the map plan alone strips catalog's trail/sort controls, which live only in the modal today.
 
 ## Implementation Steps
 
-1. Add `showToast()` to `js/utils.js`.
-2. Update `templates/catalog.html` (flex column root, filter row, list flex sizing).
-3. Update `index.html` (`#route-catalog` overflow).
-4. Refactor `js/components/ff-list.js` to store-backed getters + setters per above.
-5. Shared teardown if not yet done by the map plan.
+1. Add `commitFilterSettings()` to the store in `js/app.js` (per the map plan — once).
+2. Add `showToast()` to `js/utils.js`.
+3. Update `templates/catalog.html` (flex column root, filter row, list flex sizing).
+4. Update `index.html` (`#route-catalog` overflow).
+5. Refactor `js/components/ff-list.js` to store-backed getters + setters per above.
+6. Shared teardown + SW precache swap/bump (once, together with the map plan).
 
 ## Verification
 
 - Open `http://localhost:8080/#catalog`
 - Filter row shows Trail pill + A–Z/Distance toggle under the search bar; nothing overlays the list
+- Segmented control and search bar stay pinned while the list scrolls
 - Trail select filters the list (e.g. Jing Xian shows only species located there); "All trails" restores
-- A–Z ↔ Distance reorders; without location granted, Distance tap shows a toast (no blocking alert); after granting location, distance sort works
+- A–Z ↔ Distance reorders; without location granted, Distance tap shows a toast above the tab bar (no blocking alert, not covered by safe-area insets); after granting location, distance sort works
 - Segmented control still filters types and now stays in sync with map chips (change type/trail on map → return to catalog → controls reflect it)
 - List scrolls smoothly to the last entry; no double scrollbar; landscape PWA mode OK
