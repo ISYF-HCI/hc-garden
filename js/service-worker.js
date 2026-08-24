@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hc-garden-v5';
+const CACHE_NAME = 'hc-garden-v4';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -94,7 +94,7 @@ const URLS = [
   "js/components/clickable-image.js",
   "js/components/ff-entry.js",
   "js/components/ff-list.js",
-  "js/components/map-filter-bar.js",
+  "js/components/filter-modal.js",
   "vendor/leaflet.js",
   "js/map.js",
   "js/service-worker.js",

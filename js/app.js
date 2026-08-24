@@ -6,6 +6,7 @@ document.addEventListener('alpine:init', () => {
     loading: true,
     error: null,
     currentRoute: 'map',
+    showFilter: false,
     headerTitle: 'Map',
     filterSettings: { type: { flora: true, fauna: true }, trail: 'all', sortBy: 'alphabetical' },
     _routeParams: {},
@@ -87,6 +88,7 @@ document.addEventListener('alpine:init', () => {
       setTimeout(() => {
         document.querySelector('main').scrollTop = 0;
       }, 0);
+      this.showFilter = (parsed.screen === 'map' || parsed.screen === 'catalog');
       this._setMapVisible(parsed.screen === 'map' || parsed.screen === 'overview');
       if (parsed.screen === 'overview') {
         this._resolveOverviewParams(parsed);
@@ -106,17 +108,6 @@ document.addEventListener('alpine:init', () => {
     navigate(screen, hash) {
       window.history.pushState(null, '', hash);
       this._handleHash();
-    },
-
-    commitFilterSettings(patch) {
-      const s = this.filterSettings;
-      const next = {
-        type: { ...s.type, ...(patch.type || {}) },
-        trail: patch.trail !== undefined ? patch.trail : s.trail,
-        sortBy: patch.sortBy !== undefined ? patch.sortBy : s.sortBy
-      };
-      this.filterSettings = next;
-      window.dispatchEvent(new CustomEvent('filter-changed', { detail: { ...next, type: { ...next.type } } }));
     },
 
     _setMapVisible(visible) {

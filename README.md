@@ -45,7 +45,7 @@ All dependencies are vendored locally — no CDN required at runtime.
 │   ├── map.js              # Leaflet map initialization and markers
 │   ├── service-worker.js   # Offline caching for assets and Imgur images
 │   └── components/
-│       ├── map-filter-bar.js # Floating type/trail chip filters over the map
+│       ├── filter-modal.js # Type/trail/sort filters
 │       ├── ff-list.js      # Flora & fauna list with search
 │       ├── ff-entry.js     # Species detail with lightbox gallery
 │       └── clickable-image.js  # Hotspot image with pulsing circles

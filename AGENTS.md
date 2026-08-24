@@ -40,10 +40,6 @@ All component JS files must load **before** `vendor/alpine.min.js` (which has `d
 - **Window globals** for shared user state (`window._userLat` / `window._userLon`)
 - **Store properties** for shared app state (`$store.app._routeParams`, `$store.app.filterSettings`)
 
-### Filter state
-
-`Alpine.store('app').filterSettings` (`{ type: {flora, fauna}, trail, sortBy }`) is the single source of truth for filtering on both the map and catalog pages. All writes go through `Alpine.store('app').commitFilterSettings(patch)`, which replaces the whole object (keeps reactivity simple) and dispatches `filter-changed`. Declarative UI (map chip bar in `templates/map.html`, driven by `js/components/map-filter-bar.js`) renders reactively from the store; imperative consumers (`js/map.js` layer visibility) listen for `filter-changed`. The catalog's trail/sort controls are planned in `plans/2026-08-24_catalog_filter_toolbar_pills.md`.
-
 ## Data model
 
 `data.json` has three top-level sections: `flora&fauna` (species dictionary), `historical` (photos), and `map` (trails and routes). Species entries share common fields (`name`, `sciName`, `description`, `imageRef`, `locations`, `smallImage`); fauna entries additionally have GPS coordinates and habitat polygons for map rendering. See `data.md` for full field documentation.

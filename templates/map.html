@@ -1,22 +1,4 @@
 <div id="map-container" class="relative">
   <div id="map" class="w-full h-full"></div>
-  <div id="map-filter-bar" x-data="mapFilterBar"
-       class="absolute top-2 left-3 right-3 z-20 flex items-center gap-1.5 overflow-x-auto scrollbar-hide touch-pan-x">
-    <template x-for="opt in typeOptions" :key="opt.id">
-      <button @click="toggleType(opt.id)" :aria-pressed="settings.type[opt.id]"
-              class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border"
-              :class="settings.type[opt.id] ? 'bg-blue-500 text-white border-blue-500' : 'bg-white/90 text-gray-700 border-gray-200'">
-        <span x-text="opt.name"></span>
-      </button>
-    </template>
-    <div class="flex-shrink-0 w-px h-5 bg-gray-300 mx-1"></div>
-    <template x-for="opt in trailOptions" :key="opt.id">
-      <button @click="setTrail(opt.id)" :aria-pressed="settings.trail === opt.id"
-              class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border whitespace-nowrap"
-              :class="settings.trail === opt.id ? 'bg-blue-500 text-white border-blue-500' : 'bg-white/90 text-gray-700 border-gray-200'">
-        <span x-text="opt.name"></span>
-      </button>
-    </template>
-  </div>
   <div id="map-legend" class="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-1" x-data="mapLegend"></div>
 </div>
