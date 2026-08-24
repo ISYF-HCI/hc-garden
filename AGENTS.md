@@ -30,7 +30,7 @@ All component JS files must load **before** `vendor/alpine.min.js` (which has `d
 ### Data flow
 
 1. `app.js` fetches `data.json` + all templates in parallel via `Promise.allSettled`
-2. Data stored in Alpine store, templates cached in `_templates`
+2. Data stored in Alpine store; templates injected directly into route containers via `innerHTML` + `Alpine.initTree()`
 3. `_handleHash()` runs after both complete, setting initial route
 4. Components reactively read from the store
 
@@ -38,7 +38,7 @@ All component JS files must load **before** `vendor/alpine.min.js` (which has `d
 
 - **Custom events on `window`** for decoupled signaling (e.g. `map-visible`, `filter-changed`)
 - **Window globals** for shared user state (`window._userLat` / `window._userLon`)
-- **Store properties** for shared app state (`$store.app.markers`, `$store.app._routeParams`, `$store.app.filterSettings`)
+- **Store properties** for shared app state (`$store.app._routeParams`, `$store.app.filterSettings`)
 
 ## Data model
 

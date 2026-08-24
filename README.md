@@ -33,8 +33,7 @@ All dependencies are vendored locally — no CDN required at runtime.
 ├── manifest.json           # PWA manifest
 ├── .nojekyll               # Disables Jekyll processing on GitHub Pages
 ├── css/
-│   ├── styles.css          # Custom styles, animations, Leaflet overrides
-│   └── leaflet.css         # Leaflet styles (vendored)
+│   └── styles.css          # Custom styles, animations, Leaflet overrides
 ├── vendor/                 # Vendored third-party libraries
 │   ├── alpine.min.js       # Alpine.js
 │   ├── tailwind.js         # Tailwind CSS CDN build
@@ -42,7 +41,7 @@ All dependencies are vendored locally — no CDN required at runtime.
 │   └── leaflet.css         # Leaflet styles
 ├── js/
 │   ├── app.js              # Alpine store, routing, data loading
-│   ├── utils.js            # Haversine distance, name formatting, URL rewriting
+│   ├── utils.js            # Haversine distance, name formatting, Imgur URL sizing
 │   ├── map.js              # Leaflet map initialization and markers
 │   ├── service-worker.js   # Offline caching for assets and Imgur images
 │   └── components/
