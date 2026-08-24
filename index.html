@@ -15,7 +15,10 @@
   <script src="vendor/tailwind.js"></script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="bg-white text-gray-700 font-sans m-0 p-0">
+<!-- Bare x-data is load-bearing: <body> is the only Alpine root for the app shell.
+     Without it, x-show/x-text/x-cloak outside templates (overlays, header, nav)
+     are silently never initialized — e.g. the error overlay shows permanently. -->
+<body class="bg-white text-gray-700 font-sans m-0 p-0" x-data>
 
   <!-- LOADING SCREEN -->
   <div x-show="$store.app.loading" class="fixed inset-0 z-50 bg-white flex items-center justify-center">

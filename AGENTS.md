@@ -50,6 +50,7 @@ Hash-based routing. Unknown hashes fall back to `map`. Child routes (e.g. specie
 
 ## Key gotchas
 
+- **`<body x-data>` in `index.html` is load-bearing.** It's the only Alpine component root for the page shell; without it, directives outside templates (`x-show` overlays, header, nav) are silently never initialized. Don't remove it as "dead code".
 - **`assets/images/` is gitignored.** Species images are not in the repo. Run `archive/download_images.sh` to download from Imgur URLs in `data.json`. Locally, images load from Imgur directly.
 - **Service worker hardcodes precache list.** Adding new files requires updating this list manually.
 - **No CI/CD, no linting, no testing.** Push to `main` to deploy via GitHub Pages.
