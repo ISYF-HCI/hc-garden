@@ -1,10 +1,10 @@
 <div x-data="clickableImage">
   <div class="overflow-hidden">
-    <template x-if="imageUrl">
+    <template x-if="imageUrl && !imageUnavailable">
       <div class="overview-image-square relative" style="width:100%;" x-ref="overviewContainer">
         <img :src="blurImageUrl" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110" aria-hidden="true">
         <div class="absolute" :style="imageBoundsStyle">
-          <img :src="imageUrl" :alt="title" class="w-full h-full object-contain" @load="onImageLoad($event)">
+          <img :src="imageUrl" :alt="title" class="w-full h-full object-contain" @load="onImageLoad($event)" @error="imageUnavailable = true">
           <template x-if="imageLoaded">
             <div>
             <template x-for="(point, index) in points" :key="index">
@@ -24,5 +24,17 @@
         </div>
       </div>
     </template>
+    <p x-show="imageUnavailable" class="mx-auto max-w-2xl px-5 pt-5 text-sm text-gray-600">The trail photo is unavailable.</p>
   </div>
+  <section x-show="speciesAtStop.length" class="mx-auto max-w-2xl p-5">
+    <h2 class="text-lg font-semibold text-gray-800">Species at this stop</h2>
+    <ul class="mt-2 divide-y divide-gray-100">
+      <template x-for="species in speciesAtStop" :key="species.id">
+        <li>
+          <a :href="'#species/' + species.id" @click.prevent="viewSpecies(species.id)"
+             class="block py-3 font-medium text-blue-700 underline" x-text="species.name"></a>
+        </li>
+      </template>
+    </ul>
+  </section>
 </div>

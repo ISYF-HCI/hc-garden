@@ -49,7 +49,7 @@
 }
 
 .overview-image-square {
-  height: var(--app-height);
+  height: min(65dvh, var(--app-height));
   background: #ededed;
   overflow: hidden;
 }
