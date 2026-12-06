@@ -24,6 +24,8 @@ Google Play requires eligible newer personal accounts to run a closed test with 
 
 Compare today’s campus with the app stop by stop. Begin around the Clock Tower and Heritage Centre on the Kah Kee trail, then survey the rest of Kah Kee, Kong Chian and Jing Xian. Ask Estates about new structures, renamed spaces, changed walking routes and visitor access. Record additions, moves and removals, along with the map or staff source confirming each change.
 
+Four existing photo hotspots need field identification. Check Beside Clock Tower (`trail-03/route-15`, missing species record `flora-117`), the Arid Garden (`trail-03/route-14`), High School Block D (`trail-03/route-18`), and Kong Chian Administration Centre (II) (`trail-02/route-04`). All existing species-to-trail links point to valid stops.
+
 | Field | Buildings and trails | Plants |
 | --- | --- | --- |
 | Identification | Official building name, alternate names, opening or renovation date | Common name, scientific name, identification confidence |
