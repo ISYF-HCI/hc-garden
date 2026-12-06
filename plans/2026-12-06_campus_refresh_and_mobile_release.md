@@ -24,6 +24,8 @@ Google Play requires eligible newer personal accounts to run a closed test with 
 
 School access to either store account is unconfirmed. Ask the school’s IT or administration team during the first two days to check for existing accounts and old HC Garden listings. Have the account owners confirm the listing identifiers and invite the release team through the consoles.
 
+The original Expo project used `com.hci.biodiversity2019` as both the iOS bundle identifier and Android package name. A public lookup in the Singapore storefront returned no listing on either store on 6 December. Use the identifier to search inside the developer consoles for an existing or unpublished app record before choosing the production identifier. [Original Expo configuration](https://github.com/xlzior/hci-biodiversity/blob/master/app.json)
+
 If the accounts need to be created, have an authorized school representative begin Apple Developer Program and Google Play Console organization verification while the campus survey proceeds. Confirm which school legal entity will publish the app and check its D‑U‑N‑S number. An eligible educational institution can request Apple’s membership fee waiver. Allow for identity verification and store review before confirming the public date. [Apple organization enrollment](https://developer.apple.com/help/account/membership/program-enrollment/) [Google Play organization requirements](https://support.google.com/googleplay/android-developer/answer/13628312)
 
 If account verification or signing is still pending in Week 3, target a tested web release for the approved audience and keep the native packages ready for submission once access is available.
