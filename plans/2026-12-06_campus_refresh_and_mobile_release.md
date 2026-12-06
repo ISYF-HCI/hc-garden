@@ -4,7 +4,7 @@ Target public availability by **27 December 2026 (Singapore time)**, subject to 
 
 ## Current app review
 
-The December 2026 repository starts from `600f429`, a static web app converted from the original React Native project. Its map shows three trails and 40 trail stops. The searchable catalog has 119 flora and 18 fauna entries, and the history view has 11 photos. Browser checks covered the map, catalog search, species details, trail links, historical photos, and acknowledgements. Verify access to the intended public deployment separately.
+The December 2026 repository starts from `600f429`, a static web app converted from the original React Native project. Its map shows three trails and 40 trail stops. The searchable catalog has 119 flora and 18 fauna entries, and the history view has 11 photos. Browser checks on the published upstream app covered the map, catalog search, species details, trail links, historical photos, and acknowledgements. [Published upstream app](https://xlzior.github.io/hc-garden-revived/)
 
 The campus overlay is a single georeferenced PNG. A replacement needs a school-approved map and verified reference points so the overlay and existing pins stay aligned. The refreshed Campus tab starts with the 2025 Heritage Centre renovation and links to the nearby Clock Tower stop. The building, path, photo, and planting inventory still needs a campus walk. [Insights @ HCI](https://insights.hci.edu.sg/post/a-glimpse-into-hwa-chong-s-history-hwa-chong-s-heritage-center)
 
@@ -19,6 +19,14 @@ The web shell and content can reopen offline after a successful online visit. Le
 | 20–27 December | Follow store feedback, address release blockers, and check the approved listings and install flows. Finish any mandatory Play testing and apply for production access as soon as eligible. | Public availability confirmed on both stores, or record the outstanding review or account requirement and revise the date. |
 
 Google Play requires eligible newer personal accounts to run a closed test with at least 12 continuously opted-in testers for 14 days before applying for production access. If that applies, start the test in the first few days. The production-access application and app review can push availability beyond 27 December. [Google Play closed testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
+
+## Account ownership
+
+School access to either store account is unconfirmed. Ask the school’s IT or administration team during the first two days to check for existing accounts and old HC Garden listings. Have the account owners confirm the listing identifiers and invite the release team through the consoles.
+
+If the accounts need to be created, have an authorized school representative begin Apple Developer Program and Google Play Console organization verification while the campus survey proceeds. Confirm which school legal entity will publish the app and check its D‑U‑N‑S number. An eligible educational institution can request Apple’s membership fee waiver. Allow for identity verification and store review before confirming the public date. [Apple organization enrollment](https://developer.apple.com/help/account/membership/program-enrollment/) [Google Play organization requirements](https://support.google.com/googleplay/android-developer/answer/13628312)
+
+If account verification or signing is still pending in Week 3, target a tested web release for the approved audience and keep the native packages ready for submission once access is available.
 
 ## Campus and plant survey
 
