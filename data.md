@@ -4,8 +4,9 @@ This document explains how the data in `data.json` is structured and used throug
 
 ## Overview
 
-The data is organized into three main sections:
+The data is organized into four main sections:
 - `flora&fauna` - Species information (plants and birds)
+- `campus` - Campus landmarks
 - `map` - Trail routes and waypoints
 - `historical` - Historical photos of the campus
 
@@ -62,7 +63,9 @@ Contains information about all species found on campus. Each entry is keyed by a
 | `name` | string | Yes | Common name of the species |
 | `sciName` | string | Yes | Scientific/botanical name (formatted with proper italics in-app) |
 | `description` | string | Yes | Detailed write-up about the species |
-| `imageRef` | array of strings | Yes | Array of Imgur image URLs (first image used as thumbnail) |
+| `imageRef` | array of strings | Yes | Photo paths or legacy Imgur URLs. Use `assets/species/` for new photos. The first photo doubles as the catalog thumbnail. |
+| `photoCredits` | array of strings | No | Visible credits in the same order as `imageRef`. |
+| `source` | string | No | HTTPS link to the botanical or wildlife reference used for the write-up. |
 | `locations` | string | No | Comma-separated trail/route references, or empty string if unlocated |
 | `smallImage` | string | Yes | Pre-computed thumbnail URL used for bird icons on annotated images (ClickableImage only) |
 | `latitude` | number | Fauna only (optional) | GPS latitude for map marker position |
@@ -84,7 +87,13 @@ Example: `"trail-02/route-02,trail-03/route-11"` means this species can be found
 
 ---
 
-### 2. Map Data (`map`)
+### 2. Campus Landmarks (`campus`)
+
+Each entry is keyed by a stable name such as `heritage-centre`. Use the official `name`, a verified `location` description, and an original `description`. Link an authoritative `source` with a `sourceLabel`. When a landmark sits next to an existing trail stop, set `nearbyTrailStop` to its `trailId/routeId` so visitors can open that stop.
+
+An optional `photo` object accepts `src` (a path under `assets/campus/`), `alt` (a short description of the image), and `credit` (the approved attribution). Keep the original photo, observation date, and publication permission in the field inventory.
+
+### 3. Map Data (`map`)
 
 Contains trail routes and their waypoints. Each trail has markers with GPS coordinates and annotated images.
 
@@ -158,7 +167,7 @@ Each point in the `points` array represents an interactive hotspot on the annota
 
 ---
 
-### 3. Historical Photos (`historical`)
+### 4. Historical Photos (`historical`)
 
 Contains historical photos of the campus flora.
 
@@ -192,7 +201,7 @@ Contains historical photos of the campus flora.
 
 ## Image URL Handling
 
-All images are hosted on Imgur. The app uses a URL transformation function to request different image sizes:
+Legacy Imgur paths are resized using a URL transformation function. Local photo paths are used directly:
 
 ```javascript
 let convertImgurURL = (url, size) => 

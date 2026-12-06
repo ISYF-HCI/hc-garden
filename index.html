@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HC Garden - A Nature Walking Trail Guide</title>
   <meta name="description" content="Explore the rich biodiversity of Hwa Chong Institution's garden campus with interactive maps and detailed species write-ups.">
   <meta name="theme-color" content="#ffffff">
@@ -40,7 +40,7 @@
   <div x-show="!$store.app.loading && !$store.app.error" x-cloak>
 
     <!-- HEADER BAR -->
-    <header class="fixed top-0 left-0 right-0 h-14 bg-white border-b border-gray-200 flex items-center justify-center px-4 z-30">
+    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-center px-4 z-30">
       <template x-if="$store.app.currentRoute === 'overview' || $store.app.currentRoute === 'species'">
         <button @click="history.back()" class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-gray-600 hover:text-gray-800">
           <span class="material-icons">arrow_back</span>
@@ -55,7 +55,7 @@
     </header>
 
     <!-- CONTENT AREA (below header) -->
-    <main class="mt-14 relative overflow-hidden box-border" style="height: calc(100dvh - 56px - 56px - env(safe-area-inset-bottom))">
+    <main class="app-main relative overflow-hidden box-border">
 
       <!-- MAP — always rendered, position:absolute with fixed dimensions, never changes -->
       <div id="route-map"></div>
@@ -63,10 +63,13 @@
       <div id="route-map-cover"></div>
 
       <!-- OVERVIEW -->
-      <div x-show="$store.app.currentRoute === 'overview'" id="route-overview" class="relative z-20 bg-white" style="min-height: calc(100dvh - 56px - 56px - env(safe-area-inset-bottom))"></div>
+      <div x-show="$store.app.currentRoute === 'overview'" id="route-overview" class="relative z-20 bg-white h-full overflow-y-auto"></div>
 
       <!-- CATALOG (Flora and Fauna) -->
       <div x-show="$store.app.currentRoute === 'catalog'" id="route-catalog" class="relative z-20 bg-white h-full overflow-y-auto"></div>
+
+      <!-- CAMPUS LANDMARKS -->
+      <div x-show="$store.app.currentRoute === 'campus'" id="route-campus" class="relative z-20 bg-white h-full overflow-y-auto"></div>
 
       <!-- SPECIES DETAIL -->
       <div x-show="$store.app.currentRoute === 'species'" id="route-species" class="relative z-20 bg-white h-full overflow-y-auto"></div>
@@ -92,6 +95,13 @@
          :class="$store.app.currentRoute === 'catalog' || $store.app.currentRoute === 'species' ? 'text-blue-500' : 'text-gray-400'">
         <span class="material-icons text-[22px]">collections_bookmark</span>
         <span class="text-[10px] leading-tight font-medium">Catalog</span>
+      </a>
+      <a href="#campus" @click.prevent="$store.app.navigate('campus', '#campus')"
+         class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
+         :class="$store.app.currentRoute === 'campus' ? 'text-blue-500' : 'text-gray-500'"
+         :aria-current="$store.app.currentRoute === 'campus' ? 'page' : null">
+        <span class="material-icons text-[22px]" aria-hidden="true">location_city</span>
+        <span class="text-[10px] leading-tight font-medium">Campus</span>
       </a>
       <a href="#history" @click.prevent="$store.app.navigate('history', '#history')"
          class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
@@ -170,8 +180,8 @@
   <script src="js/map.js"></script>
   <script defer src="vendor/alpine.min.js"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('js/service-worker.js');
+    if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
+      navigator.serviceWorker.register('service-worker.js').catch(console.error);
     }
   </script>
 </body>

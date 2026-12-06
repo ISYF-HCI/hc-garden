@@ -14,7 +14,7 @@ document.addEventListener('alpine:init', () => {
 
     async init() {
       const templateNames = [
-        'map', 'overview', 'catalog', 'species', 'history', 'info'
+        'map', 'overview', 'catalog', 'campus', 'species', 'history', 'info'
       ];
 
       const [dataRes, ...tplResults] = await Promise.allSettled([
@@ -85,9 +85,8 @@ document.addEventListener('alpine:init', () => {
       const hash = window.location.hash || '#map';
       const parsed = parseRoute(hash);
       this.currentRoute = parsed.screen;
-      setTimeout(() => {
-        document.querySelector('main').scrollTop = 0;
-      }, 0);
+      const routeContainer = document.getElementById('route-' + parsed.screen);
+      if (routeContainer) routeContainer.scrollTop = 0;
       this.showFilter = (parsed.screen === 'map' || parsed.screen === 'catalog');
       this._setMapVisible(parsed.screen === 'map' || parsed.screen === 'overview');
       if (parsed.screen === 'overview') {

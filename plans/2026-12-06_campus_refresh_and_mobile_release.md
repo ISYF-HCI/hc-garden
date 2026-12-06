@@ -1,0 +1,44 @@
+# HC Garden campus refresh and mobile release
+
+Target public availability by **27 December 2026 (Singapore time)**, subject to store eligibility and review. Aim to submit by **18 December** for accounts already eligible for production.
+
+## Current app review
+
+The December 2026 repository starts from `600f429`, a static web app converted from the original React Native project. Its map shows three trails and 40 trail stops. The searchable catalog has 119 flora and 18 fauna entries, and the history view has 11 photos. Browser checks covered the map, catalog search, species details, trail links, historical photos, and acknowledgements. Verify access to the intended public deployment separately.
+
+The campus overlay is a single georeferenced PNG. A replacement needs a school-approved map and verified reference points so the overlay and existing pins stay aligned. The refreshed Campus tab starts with the 2025 Heritage Centre renovation and links to the nearby Clock Tower stop. The building, path, photo, and planting inventory still needs a campus walk. [Insights @ HCI](https://insights.hci.edu.sg/post/a-glimpse-into-hwa-chong-s-history-hwa-chong-s-heritage-center)
+
+The web shell and content can reopen offline after a successful online visit. Legacy Imgur photos and OpenStreetMap tiles need connectivity. Keep the local campus overlay available and bundle the agreed set of owned photos for the store build. Distance sorting currently uses web geolocation. Check the permission behavior on both native platforms and connect it to an explicit user action before release.
+
+## Three-week schedule
+
+| Dates (SGT) | Work | Completion check |
+| --- | --- | --- |
+| 6–12 December | Confirm store ownership and existing listing identities. Ask Estates/Gardens for the current map and campus changes. Walk all three trails, prioritize stops with changed access, and capture photos and plant observations. Generate test projects. | Approved field inventory with an owner for each entry. Test distribution started as soon as the store account permits. |
+| 13–19 December | Write and review plant and landmark entries. Add approved photos, reconcile route coordinates and the overlay, and verify data links. Test on real iPhone and Android devices, including offline mode. Prepare listing text, artwork, screenshots, privacy disclosures and signed builds. | Content freeze by 16 December. Submit eligible builds by 18 December. |
+| 20–27 December | Follow store feedback, address release blockers, and check the approved listings and install flows. Finish any mandatory Play testing and apply for production access as soon as eligible. | Public availability confirmed on both stores, or record the outstanding review or account requirement and revise the date. |
+
+Google Play requires eligible newer personal accounts to run a closed test with at least 12 continuously opted-in testers for 14 days before applying for production access. If that applies, start the test in the first few days. The production-access application and app review can push availability beyond 27 December. [Google Play closed testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
+
+## Campus and plant survey
+
+Compare today’s campus with the app stop by stop. Begin around the Clock Tower and Heritage Centre on the Kah Kee trail, then survey the rest of Kah Kee, Kong Chian and Jing Xian. Ask Estates about new structures, renamed spaces, changed walking routes and visitor access. Record additions, moves and removals, along with the map or staff source confirming each change.
+
+| Field | Buildings and trails | Plants |
+| --- | --- | --- |
+| Identification | Official building name, alternate names, opening or renovation date | Common name, scientific name, identification confidence |
+| Location | Approved visitor-side point, GPS, nearest trail stop, any access changes | Trail stop ID, observation location, date seen |
+| Photography | Exterior, signage, and a wide photo of the approach | Whole plant, leaves and stems, flowers or fruit when present, and a context shot |
+| Publication | Photographer, approved credit, permission, alt text, reviewer | Photographer, approved credit, permission, alt text, botanical reviewer |
+| Source | Estates confirmation or official school publication | Field observation and an authoritative species reference |
+
+Capture new photos during the walk. Keep originals in the school’s shared folder and export optimized copies for the app. Photograph places and plants from approved routes, and frame photos to avoid identifiable students. Keep location notes and relevant dates in the inventory.
+
+For each verified plant, write about 60–100 words covering how to identify it, where it was observed on campus, and one sourced fact about its ecology or relationship to local wildlife. Use the field notes for the campus observation and a source such as NParks for identification and background. Hold uncertain IDs for review. For buildings, write a short description of what changed, what visitors can see, and how it relates to the trail. [NParks Flora & Fauna Web](https://www.nparks.gov.sg/florafaunaweb/)
+
+## Store release
+
+- Confirm school control of Apple Developer and Play Console, and check whether the original iOS and Android store listings still exist. For an update, reuse their bundle ID and package ID, increment the build numbers, and arrange the appropriate signing access. The repository’s Capacitor identifier is for development until the school confirms it.
+- Add the verified content, review rights to the original project and media, and check that all primary flows work with real phones. Test startup, all tabs, route navigation, catalog search, photo views, offline startup, denied location permission, rotation, and safe areas. Provide bundled offline functionality and describe it accurately in Apple’s review notes. [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality)
+- Build iOS with Xcode 26 or later using a supported iOS SDK and distribute with TestFlight. Build a signed Android App Bundle targeting API 36 or higher and test via Play Console. Use school-controlled signing and store access. [Apple SDK requirements](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/) [Google Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878)
+- Prepare a support contact, public privacy policy, accurate Apple App Privacy and Google Play Data Safety answers, content ratings, device screenshots, and store artwork. Verify the effect of third-party tile and photo requests and the optional location flow before making privacy disclosures.

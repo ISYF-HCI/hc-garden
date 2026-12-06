@@ -49,7 +49,7 @@
 }
 
 .overview-image-square {
-  height: calc(100dvh - 56px - 56px - env(safe-area-inset-bottom));
+  height: var(--app-height);
   background: #ededed;
   overflow: hidden;
 }
@@ -66,6 +66,18 @@ img.onerror-fallback {
 :root {
   --header-h: 56px;
   --tabbar-h: 56px;
+  --app-top: calc(var(--header-h) + env(safe-area-inset-top));
+  --app-height: calc(100dvh - var(--app-top) - var(--tabbar-h) - env(safe-area-inset-bottom));
+}
+
+.app-header {
+  top: env(safe-area-inset-top);
+  height: var(--header-h);
+}
+
+.app-main {
+  margin-top: var(--app-top);
+  height: var(--app-height);
 }
 
 #map-container {
@@ -129,13 +141,6 @@ img.onerror-fallback {
 @media (display-mode: standalone) and (orientation: landscape) {
   :root {
     --header-h: 40px;
-  }
-  header {
-    height: 40px !important;
-  }
-  main {
-    margin-top: 40px !important;
-    height: calc(100dvh - 40px - 56px - env(safe-area-inset-bottom)) !important;
   }
   #map-legend {
     max-height: 120px;

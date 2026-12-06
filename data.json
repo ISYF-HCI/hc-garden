@@ -1833,6 +1833,16 @@
       "smallImage": "https://i.imgur.com/BFlBd2F.png"
     }
   },
+  "campus": {
+    "heritage-centre": {
+      "name": "Hwa Chong Heritage Centre",
+      "location": "High School · Next to the Clock Tower",
+      "description": "The renovated Heritage Centre opened on 21 February 2025, Hwa Chong’s 106th Founder’s Day. Its exhibits trace the school’s history through objects such as the original land title deed, an old school bell, and models of the High School and College campuses.",
+      "nearbyTrailStop": "trail-03/route-01",
+      "source": "https://insights.hci.edu.sg/post/a-glimpse-into-hwa-chong-s-history-hwa-chong-s-heritage-center",
+      "sourceLabel": "Read more on Insights @ HCI"
+    }
+  },
   "historical": {
     "history-1": {
       "description": "In the background, multiple palms were planted right in front of the clock tower, where the Ixoras are grown today.",
