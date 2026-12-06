@@ -21,7 +21,7 @@ Open `http://localhost:8080`. No `npm install` or build step needed — all depe
 - **Data:** `data.json` (Firebase export). Fetched at startup, stored in `Alpine.store('app').data`.
 - **Templates:** HTML fragments in `templates/` fetched at runtime via `x-html`. Alpine auto-initializes injected content.
 - **Components:** JS files register via `Alpine.data()` in `alpine:init` listeners. Use `init()` for setup, read shared state from `$store.app.*`.
-- **Styling:** Tailwind CSS runtime CDN processes utility classes in the browser. Custom CSS in `css/styles.css` for what Tailwind can't express.
+- **Styling:** The vendored Tailwind runtime processes utility classes in the browser. Custom CSS in `css/styles.css` handles layout and safe areas.
 
 ### Script load order matters
 
@@ -42,7 +42,7 @@ All component JS files must load **before** `vendor/alpine.min.js` (which has `d
 
 ## Data model
 
-`data.json` has three top-level sections: `flora&fauna` (species dictionary), `historical` (photos), and `map` (trails and routes). Species entries share common fields (`name`, `sciName`, `description`, `imageRef`, `locations`, `smallImage`); fauna entries additionally have GPS coordinates and habitat polygons for map rendering. See `data.md` for full field documentation.
+`data.json` has four top-level sections: `flora&fauna` (species dictionary), `campus` (landmarks), `historical` (photos), and `map` (trails and routes). Species entries share common fields (`name`, `sciName`, `description`, `imageRef`, `locations`, `smallImage`); fauna entries additionally have GPS coordinates and habitat polygons for map rendering. See `data.md` for full field documentation.
 
 ## Routes
 
@@ -52,9 +52,13 @@ Hash-based routing. Unknown hashes fall back to `map`. Child routes (e.g. specie
 
 - **`<body x-data>` in `index.html` is load-bearing.** It's the only Alpine component root for the page shell; without it, directives outside templates (`x-show` overlays, header, nav) are silently never initialized. Don't remove it as "dead code".
 - **`assets/images/` is gitignored.** Species images are not in the repo. Run `archive/download_images.sh` to download from Imgur URLs in `data.json`. Locally, images load from Imgur directly.
-- **Service worker hardcodes precache list.** Adding new files requires updating this list manually.
+- **The root service worker hardcodes the offline shell list.** Update `service-worker.js` when adding a shell asset or template. New owned photos can live under `assets/campus/` or `assets/species/` and are cached when loaded online. Third-party images and tiles stay network-dependent.
 - **No CI/CD, no linting, no testing.** Push to `main` to deploy via GitHub Pages.
 - **Planned migrations** exist in `plans/`. Check those before making major structural changes.
+
+## Mobile packaging
+
+`npm run build:mobile` stages the static app into `dist/` for Capacitor. Use `npm run sync:mobile` to update generated native projects after web changes. The GitHub Pages workflow still serves the repository root. See `README.md` for setup and provisional app identifier details.
 
 ## Plans
 

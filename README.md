@@ -12,6 +12,7 @@ Originally built as a React Native mobile app, now converted to a pure HTML/CSS/
 - **Clickable hotspot images** — pulsing markers on trail point photos
 - **Filter modal** — filter by type (flora/fauna), trail, and sort order
 - **Historical photos** — archived images of the campus
+- **Campus landmarks** — descriptions, credited photos when available, and links to nearby trail stops
 
 ## Tech Stack
 
@@ -28,7 +29,7 @@ All dependencies are vendored locally — no CDN required at runtime.
 
 ```
 ├── index.html              # Single-page app entry point
-├── data.json               # Firebase data dump (species, trails, history)
+├── data.json               # Species, campus landmarks, trails, and history
 ├── data.md                 # Full data model documentation
 ├── manifest.json           # PWA manifest
 ├── .nojekyll               # Disables Jekyll processing on GitHub Pages
@@ -43,13 +44,13 @@ All dependencies are vendored locally — no CDN required at runtime.
 │   ├── app.js              # Alpine store, routing, data loading
 │   ├── utils.js            # Haversine distance, name formatting, Imgur URL sizing
 │   ├── map.js              # Leaflet map initialization and markers
-│   ├── service-worker.js   # Offline caching for assets and Imgur images
 │   └── components/
 │       ├── filter-modal.js # Type/trail/sort filters
 │       ├── ff-list.js      # Flora & fauna list with search
 │       ├── ff-entry.js     # Species detail with lightbox gallery
 │       └── clickable-image.js  # Hotspot image with pulsing circles
 ├── templates/              # HTML fragments loaded at runtime via x-html
+│   ├── campus.html
 │   ├── catalog.html
 │   ├── history.html
 │   ├── info.html
@@ -63,6 +64,7 @@ All dependencies are vendored locally — no CDN required at runtime.
 │   ├── homeimage.jpg       # Home screen hero image
 │   ├── flora.jpg           # Flora circle button image
 │   └── fauna.jpg           # Fauna circle button image
+├── service-worker.js       # Root-scoped offline cache for local assets
 └── archive/
     └── download_images.sh  # Script to download missing Imgur images
 ```
@@ -82,8 +84,22 @@ python3 -m http.server 8080
 
 ## Data
 
-All species, trail, and historical data lives in `data.json` — a Firebase Realtime Database export for static hosting. The file has three top-level sections: `flora&fauna` (species dictionary), `historical` (photos), and `map` (trails and routes).
+Species, campus landmarks, trails, and historical photos live in `data.json`.
 
 For a detailed description of every field (species entries, GPS coordinates, habitat polygons, etc.), see [`data.md`](data.md).
 
-Images are served directly from Imgur at runtime.
+Legacy photos load from Imgur. Add approved campus and species photos under `assets/campus/` and `assets/species/`. The web app caches the local shell and same-origin media as they load. Online map tiles and Imgur photos require a connection.
+
+## Mobile projects
+
+Use Node.js 22 or later. Confirm the app identifier with the school before registering a store listing or generating production projects. `sg.edu.hci.hcgarden` is provisional. Reuse the existing listing’s identifier if shipping an update.
+
+```bash
+npm ci
+npm run build:mobile
+npx cap add android
+npx cap add ios --packagemanager SPM
+npm run sync:mobile
+```
+
+Run each `cap add` once per local checkout. Open the Android project with `npx cap open android` and the iOS project on a Mac with `npx cap open ios`. The generated projects provide a starting point for device tests. Add native location support, store artwork, and signing before production builds. See the [release plan](plans/2026-12-06_campus_refresh_and_mobile_release.md) for the remaining work.

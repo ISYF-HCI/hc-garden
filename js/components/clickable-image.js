@@ -2,6 +2,7 @@
 document.addEventListener('alpine:init', () => {
   Alpine.data('clickableImage', () => ({
     imageLoaded: false,
+    imageUnavailable: false,
     imageWidth: 0,
     imageHeight: 0,
     _lastUrl: '',
@@ -28,11 +29,18 @@ document.addEventListener('alpine:init', () => {
       return this.params.points || [];
     },
 
+    get speciesAtStop() {
+      const ids = new Set(this.points.map(point => point.name));
+      return Array.from(ids, id => ({ id, name: this.getDetails(id)?.name }))
+        .filter(species => species.name);
+    },
+
     init() {
       this.$watch('imageUrl', (url) => {
-        if (url && url !== this._lastUrl) {
+        if (url !== this._lastUrl) {
           this._lastUrl = url;
           this.imageLoaded = false;
+          this.imageUnavailable = false;
           this.imageWidth = 0;
           this.imageHeight = 0;
           this.imageBoundsStyle = {};
@@ -41,10 +49,12 @@ document.addEventListener('alpine:init', () => {
     },
 
     onImageLoad(e) {
+      this.imageUnavailable = false;
       this._imgEl = e.target;
       this._computeImageBounds();
-      const ro = new ResizeObserver(() => this._computeImageBounds());
-      ro.observe(this.$refs.overviewContainer);
+      this._resizeObserver?.disconnect();
+      this._resizeObserver = new ResizeObserver(() => this._computeImageBounds());
+      this._resizeObserver.observe(this.$refs.overviewContainer);
     },
 
     _computeImageBounds() {

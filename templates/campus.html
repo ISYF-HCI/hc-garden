@@ -1,0 +1,28 @@
+<section x-data class="mx-auto max-w-2xl p-5 space-y-5" aria-label="Campus landmarks">
+  <template x-for="(place, id) in $store.app.data.campus || {}" :key="id">
+    <article class="overflow-hidden rounded-xl border border-gray-200">
+      <template x-if="place.photo">
+        <figure>
+          <img :src="place.photo.src" :alt="place.photo.alt" class="w-full max-h-80 object-cover" loading="lazy">
+          <figcaption x-show="place.photo.credit" x-text="place.photo.credit" class="px-5 pt-2 text-xs text-gray-600"></figcaption>
+        </figure>
+      </template>
+      <div class="p-5 space-y-2">
+        <h2 class="text-xl font-semibold text-gray-800" x-text="place.name"></h2>
+        <p class="text-sm text-gray-600" x-text="place.location"></p>
+        <p class="text-base leading-relaxed" x-text="place.description"></p>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-sm">
+          <template x-if="place.nearbyTrailStop">
+            <a :href="'#map/overview/' + place.nearbyTrailStop"
+               @click.prevent="$store.app.navigate('overview', $el.getAttribute('href'))"
+               class="font-semibold text-blue-700 underline">View nearby trail stop</a>
+          </template>
+          <template x-if="place.source">
+            <a :href="place.source" target="_blank" rel="noopener noreferrer"
+               class="font-semibold text-blue-700 underline" x-text="place.sourceLabel || 'Read more'"></a>
+          </template>
+        </div>
+      </div>
+    </article>
+  </template>
+</section>
