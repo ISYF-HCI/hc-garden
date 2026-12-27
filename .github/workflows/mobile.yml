@@ -1,0 +1,69 @@
+name: HC Garden mobile
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Build destination
+        required: true
+        type: choice
+        options: [android, ios-check, testflight]
+permissions:
+  contents: read
+concurrency:
+  group: hc-garden-mobile
+  cancel-in-progress: false
+jobs:
+  mobile:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.target == 'android' && 'ubuntu-latest' || 'macos-26' }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Stage mobile assets
+        run: |
+          echo "BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          npm ci --ignore-scripts
+          npm run build:mobile
+      - uses: actions/setup-java@v4
+        if: inputs.target == 'android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build Android preview
+        if: inputs.target == 'android'
+        run: |
+          npx --no-install cap add android
+          node scripts/mobile/prepare.mjs android
+          cd android
+          bash gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: inputs.target == 'android'
+        with:
+          name: HC-Garden-Android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Prepare Xcode project
+        if: inputs.target != 'android'
+        run: |
+          xcodebuild -version
+          npx --no-install cap add ios --packagemanager SPM
+          node scripts/mobile/prepare.mjs ios
+      - name: Compile without Apple credentials
+        if: inputs.target == 'ios-check'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Sign and upload to App Store Connect
+        if: inputs.target == 'testflight'
+        env:
+          IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: bash scripts/mobile/testflight.sh
