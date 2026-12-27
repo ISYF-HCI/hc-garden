@@ -2036,7 +2036,7 @@
           "title": "College Block B"
         },
         "route-03": {
-          "campusView": {"src": "https://isomer-user-content.by.gov.sg/753/44984114-aa6b-4233-a17a-b7861d35b9da/O81.jpg", "alt": "Central Plaza during College Orientation", "source": "https://www.hci.edu.sg/news-and-events/college-orientation-2026/"},
+          "campusView": {"src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQczO1vM0yG7M7vulR-L0ac3ehEntX3UXED_hAoPH5jFY9MWvKnwQg5EjBBVWy2WC6f1NTvlc_mpSMOZtpEGCNbDfofcGtnYKYNJJfpfuA2oVOr5J_O3HCwFF9FgJWSc2z01FWWwD0xoxDf0byDGV2vZPdtTh2FmK8YFy2LhqRSvzoLPTCt0gClhTgAgNKOw0pp80B_nOZLoAP5x9b8tPhQMgmP_FmAvyexCDk0NH-M=w1280", "alt": "Central Plaza facing the College entrance between two rows of palms", "source": "https://college-oh.hci.edu.sg/campus#h.pzuxl91qd1cp", "credit": "HCI College Open House"},
           "imageRef": "https://i.imgur.com/qMKrXq9.jpg",
           "latitude": 1.325477,
           "longitude": 103.806146,
@@ -2745,6 +2745,7 @@
           "title": "Kong Chian Administration Centre (I)"
         },
         "route-04": {
+          "campusView": {"src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc0ibeN27d7GRdAA-RHPok5GwrXnRQU1tTyquIm0zv-kTmJ8KoODuUYp7Zy-rdp2qWjQcE8yK-0Xf7iy9ycwa-rx7tcEhEhQEIBYlLjH7haxSPICGUjjHbdjmd7BliQ7AS94gzjPqG3SITXw0DqWXIZl08UjwrhodSt0x015wMCtUF4puhgUzw3qH-HaoGT8DUXcY54Y8d6yuf4xFiDMDrSscwjBiy-b15jFKBcJjM=w1280", "alt": "Statue and entrance steps at the Kong Chian Administration Centre", "source": "https://college-oh.hci.edu.sg/campus#h.fdkud3mdil5t", "credit": "HCI College Open House"},
           "imageRef": "https://i.imgur.com/uRamk2c.jpg",
           "latitude": 1.325904,
           "longitude": 103.804541,
@@ -3318,7 +3319,7 @@
       "name": "Kah Kee Trail (High School)",
       "route": {
         "route-01": {
-          "campusView": {"src": "https://isomer-user-content.by.gov.sg/753/fd87b404-67f8-4110-88dc-aa06f7fffc15/O2.jpg", "alt": "Clock Tower steps during College Orientation", "source": "https://www.hci.edu.sg/news-and-events/college-orientation-2026/"},
+          "campusView": {"src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcQHzRi5AJgWAIBz7mOj9jCSL26jIkRVl_Qo7cH4XknkbaOmP9_ahmBiE2vgvjPlkVcbCX6QWAlhoyfY5JIvXS0XqTb50az4quKEvSRIl4TogiUAVTSs9lUbPODoSlhKdBVkgIrGfCLogCC0AE2XoRjlimzf1FXnYMGzPWRUSF6Ke1tata8Hu8amUZhorUWL0pxeIPxb0bRqEmeQT9WtNW_-xG3qp-MBY2DQl-M=w1280", "alt": "The white Clock Tower framed by branches and flowering shrubs", "source": "https://college-oh.hci.edu.sg/campus#h.pcueebe4smmk", "credit": "HCI College Open House"},
           "imageRef": "https://i.imgur.com/f6QnVm7.jpg",
           "latitude": 1.326633,
           "longitude": 103.80367,
