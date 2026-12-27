@@ -1,10 +1,9 @@
 // Run only after Apple has approved this specific external beta.
 import {sign} from 'node:crypto';
-import {appendFileSync} from 'node:fs';
 const {ASC_KEY_ID:kid,ASC_ISSUER_ID:iss,ASC_KEY_BASE64:key,BUILD_NUMBER:version}=process.env;
 if(!kid||!iss||!key||!/^\d+$/.test(version)) throw Error('Missing team key or numeric build number');
 const app='6852762355';
-const groupName='HC Garden App • School beta';
+const groupName='HC Garden Teachers';
 const encode=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url');
 const iat=Math.floor(Date.now()/1000)-15;
 const body=encode({alg:'ES256',kid,typ:'JWT'})+'.'+encode({iss,iat,exp:iat+600,aud:'appstoreconnect-v1'});
@@ -34,5 +33,4 @@ if(!members.some(x=>x.id===id))await api(path+'/relationships/builds','POST',[{t
 if(!group.attributes.publicLinkEnabled)await api(path,'PATCH',{type:'betaGroups',id:group.id,attributes:{publicLinkEnabled:true}});
 const link=(await api(path)).attributes.publicLink;
 if(!/^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]+$/.test(link||''))throw Error('Public link pending. Check TestFlight before retrying.');
-console.log(link);
-if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'[Join HC Garden App on TestFlight]('+link+')\n');
+console.log('Public invitation enabled. Copy the link from HC Garden Teachers in App Store Connect.');
