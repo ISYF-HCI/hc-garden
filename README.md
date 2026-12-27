@@ -103,3 +103,6 @@ npm run sync:mobile
 ```
 
 Run each `cap add` once per local checkout. Open the Android project with `npx cap open android` and the iOS project on a Mac with `npx cap open ios`. The generated projects provide a starting point for device tests. Add native location support, store artwork, and signing before production builds. See the [release plan](plans/2026-12-06_campus_refresh_and_mobile_release.md) for the remaining work.
+
+### Separate Android preview
+Use a fresh checkout with Node 22+, JDK 21 and Android SDK 36. Run `npm ci`, `npm run build:mobile`, `npx cap add android`, then `node scripts/android-preview.mjs` and `cd android && ./gradlew assembleDebug`. This applies a preview label and icon to the generated Android project and adds .preview to the debug ID. Use a clean generated project for production. The debug signing key is local to the build machine.

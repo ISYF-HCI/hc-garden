@@ -1,4 +1,12 @@
 <div x-data="clickableImage">
+  <template x-if="params.keys">
+    <div class="steps">
+      <a aria-label="Previous stop" :href="params.index ? '#map/overview/'+params.trailId+'/'+params.keys[params.index-1] : '#trails'" class="material-icons">chevron_left</a>
+      <a href="#trails" x-text="'Stop '+(params.index+1)+' of '+params.keys.length"></a>
+      <a :href="params.index+1 < params.keys.length ? '#map/overview/'+params.trailId+'/'+params.keys[params.index+1] : '#trails'"
+         x-text="params.index+1 < params.keys.length ? 'Next →' : 'Finish'"></a>
+    </div>
+  </template>
   <div class="overflow-hidden">
     <template x-if="imageUrl && !imageUnavailable">
       <div class="overview-image-square relative" style="width:100%;" x-ref="overviewContainer">
@@ -26,6 +34,7 @@
     </template>
     <p x-show="imageUnavailable" class="mx-auto max-w-2xl px-5 pt-5 text-sm text-gray-600">The trail photo is unavailable.</p>
   </div>
+  <p x-show="params.photoReview" class="mx-auto max-w-2xl px-5 pt-3 text-sm font-semibold" style="color:#A52228">Archive photo · The surroundings and planting may have changed.</p>
   <section x-show="speciesAtStop.length" class="mx-auto max-w-2xl p-5">
     <h2 class="text-lg font-semibold text-gray-800">Species at this stop</h2>
     <ul class="mt-2 divide-y divide-gray-100">

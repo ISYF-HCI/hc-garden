@@ -63,3 +63,6 @@ Hash-based routing. Unknown hashes fall back to `map`. Child routes (e.g. specie
 ## Plans
 
 When asked to create a plan, write it to the `plans/` folder using the naming convention `YYYY-MM-DD_description.md` (e.g. `2026-08-20_pinecone_router_migration.md`).
+
+The empty URL opens #trails (templates/trails.html). Stop sequence comes from map.route key order, including nonconsecutive IDs. js/app.js substitutes local assets/stops/{trailId}_{routeId}.jpg for the original stop URLs at startup. Preserve hotspot alignment when replacing photos. History is linked from Campus.
+Catalogue thumbnails are assets/thumbs/{speciesId}.jpg with remote fallback. Full species galleries still use the original imageRef URLs.

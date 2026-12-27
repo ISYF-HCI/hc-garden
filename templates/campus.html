@@ -1,4 +1,5 @@
 <section x-data class="mx-auto max-w-2xl p-5 space-y-5" aria-label="Campus landmarks">
+  <a href="#history" class="action">Historical photos <span class="material-icons">arrow_forward</span></a>
   <template x-for="(place, id) in $store.app.data.campus || {}" :key="id">
     <article class="overflow-hidden rounded-xl border border-gray-200">
       <template x-if="place.photo">

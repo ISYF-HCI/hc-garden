@@ -160,3 +160,48 @@ img.onerror-fallback {
     max-height: calc(100dvh - var(--header-h) - var(--tabbar-h));
   }
 }
+
+:root { --pine:#164A37; --sage:#DCE9D5; --paper:#F8F7F0; --ink:#202C25; }
+body, #route-trails, #route-catalog, #route-campus, header.app-header, body nav {
+  background:var(--paper); color:var(--ink); font-family:Lato,system-ui,sans-serif;
+}
+body header h1 {font-weight:800;color:var(--pine);font-size:19px;max-width:75%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body nav a {color:#57645c}
+body nav a span:last-child {font-size:12px;font-weight:700}
+body nav a.text-blue-500,body .text-blue-700,body .text-blue-500 {color:var(--pine)}
+body nav a.text-blue-500 .material-icons {background:var(--sage);border-radius:22px;padding:2px 16px}
+body .bg-blue-500 {background:var(--pine)}
+.walks {max-width:1200px;margin:auto;padding:25px 18px 40px}
+.eyebrow {color:#A52228;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;font-size:11px}
+.walks h2 {font-size:clamp(32px,5vw,46px);font-weight:900;letter-spacing:-1.2px;line-height:1.25;margin:5px 0 16px}
+.areas,.choices,.steps,.action,.map-link,details a {display:flex;align-items:center;gap:8px}
+.areas {margin-bottom:20px}
+.areas button,.action,.map-link {border-radius:32px;font-size:14px;font-weight:700;border:1px solid #cad5cb;padding:9px 15px}
+.areas button[aria-pressed=true],.action {background:var(--pine);border-color:var(--pine);color:white}
+.walk-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:22px;align-items:start}
+.walk-grid article,#route-campus article {background:white;border-radius:21px;overflow:hidden;box-shadow:0 3px 14px #164a3710;border:1px solid #e3e7df}
+.cover {display:block;position:relative}
+.cover img {width:100%;height:clamp(180px,49vw,240px);object-fit:cover}
+.zone {position:absolute;top:15px;left:15px;border-radius:25px;padding:5px 12px;background:var(--paper);font-size:12px;font-weight:800}
+.summary {padding:14px 17px 0}
+.summary h3 {font-size:23px;letter-spacing:-.6px;font-weight:800}
+.summary p {color:#55665b;font-size:14px}
+.choices {margin:15px 0}
+.action,.map-link {justify-content:center;min-height:44px}
+.action {flex:1}
+.map-link,.steps {background:var(--sage);color:var(--pine);border:none}
+.choices .material-icons {font-size:19px}
+.walks details {border-top:1px solid #e6eae5;font-size:14px;color:var(--pine)}
+.walks summary {cursor:pointer;font-weight:700;padding:13px 0}
+.walks details a {padding:9px 0}
+.walks details b {background:var(--sage);border-radius:50%;min-width:29px;text-align:center;line-height:29px}
+.steps {justify-content:space-between;font-weight:700;font-size:14px;position:sticky;top:0;z-index:5}
+.steps a {padding:12px 16px}
+#route-overview .overview-image-square {height:min(49dvh,520px)}
+#route-catalog input {background:transparent}
+#route-catalog .hover\:bg-gray-50 {margin:10px 14px;background:white;overflow:hidden;border-radius:15px}
+#route-catalog .overflow-auto {max-height:none!important}
+#route-catalog .bg-gray-100 {background:var(--sage)}
+#map-legend {border-radius:18px 18px 0 0}
+#route-species, #route-info {color:var(--ink)}
+#route-species > div, #route-info > div {max-width:760px;margin:auto}

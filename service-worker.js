@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `hc-garden:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(URLS)));
@@ -42,6 +42,7 @@ self.addEventListener('fetch', event => {
 const URLS = [
   "./",
   "assets/fonts/Precious.ttf",
+  "templates/trails.html",
   "templates/campus.html",
   "assets/maps/map_all.png",
   "assets/fauna.jpg",

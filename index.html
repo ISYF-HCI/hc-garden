@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HC Garden - A Nature Walking Trail Guide</title>
   <meta name="description" content="Explore the rich biodiversity of Hwa Chong Institution's garden campus with interactive maps and detailed species write-ups.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#F8F7F0">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/jpeg" href="assets/homeimage.jpg">
 
@@ -49,7 +49,7 @@
       <h1 class="text-base font-medium text-gray-700" x-text="$store.app.headerTitle"></h1>
       <template x-if="$store.app.showFilter">
         <button @click="$dispatch('open-filter-modal')" class="absolute right-4 p-2 text-gray-600 hover:text-gray-800">
-          <span class="material-icons">settings</span>
+          <span class="material-icons">tune</span>
         </button>
       </template>
     </header>
@@ -62,6 +62,7 @@
       <!-- WHITE COVER — hides map when another tab is active, toggled imperatively -->
       <div id="route-map-cover"></div>
 
+      <div x-show="$store.app.currentRoute === 'trails'" id="route-trails" class="relative z-20 h-full overflow-y-auto"></div>
       <!-- OVERVIEW -->
       <div x-show="$store.app.currentRoute === 'overview'" id="route-overview" class="relative z-20 bg-white h-full overflow-y-auto"></div>
 
@@ -84,6 +85,11 @@
 
     <!-- TAB BAR -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex items-stretch z-30" style="padding-bottom: env(safe-area-inset-bottom)">
+      <a href="#trails" :aria-current="$store.app.currentRoute === 'trails' ? 'page' : null" class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5"
+         :class="$store.app.currentRoute === 'trails' ? 'text-blue-500' : 'text-gray-400'">
+        <span class="material-icons text-[22px]">explore</span>
+        <span class="text-[10px]">Trails</span>
+      </a>
       <a href="#map" @click.prevent="$store.app.navigate('map', '#map')"
          class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
          :class="$store.app.currentRoute === 'map' || $store.app.currentRoute === 'overview' ? 'text-blue-500' : 'text-gray-400'">
@@ -98,16 +104,10 @@
       </a>
       <a href="#campus" @click.prevent="$store.app.navigate('campus', '#campus')"
          class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
-         :class="$store.app.currentRoute === 'campus' ? 'text-blue-500' : 'text-gray-500'"
-         :aria-current="$store.app.currentRoute === 'campus' ? 'page' : null">
+         :class="$store.app.currentRoute === 'campus' || $store.app.currentRoute === 'history' ? 'text-blue-500' : 'text-gray-500'"
+         :aria-current="$store.app.currentRoute === 'campus' || $store.app.currentRoute === 'history' ? 'page' : null">
         <span class="material-icons text-[22px]" aria-hidden="true">location_city</span>
         <span class="text-[10px] leading-tight font-medium">Campus</span>
-      </a>
-      <a href="#history" @click.prevent="$store.app.navigate('history', '#history')"
-         class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
-         :class="$store.app.currentRoute === 'history' ? 'text-blue-500' : 'text-gray-400'">
-        <span class="material-icons text-[22px]">photo_library</span>
-        <span class="text-[10px] leading-tight font-medium">History</span>
       </a>
       <a href="#info" @click.prevent="$store.app.navigate('info', '#info')"
          class="h-14 flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
