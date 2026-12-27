@@ -7,11 +7,11 @@
          x-text="params.index+1 < params.keys.length ? 'Next →' : 'Finish'"></a>
     </div>
   </template>
-  <template x-if="params.campusView">
+  <template x-for="view in (params.campusView ? [params.campusView] : [])" :key="view.src">
     <figure x-show="!archive" class="mx-auto max-w-2xl">
-      <img :src="params.campusView.src" :alt="params.campusView.alt"
+      <img :src="view.src" :alt="view.alt"
            class="w-full object-cover" style="max-height:49dvh" @error="archive=true; unavailable=true">
-      <figcaption class="px-5 pt-2 text-sm"><a class="underline" :href="params.campusView.source"
+      <figcaption class="px-5 pt-2 text-sm"><a class="underline" :href="view.source"
          target="_blank" rel="noopener noreferrer">Hwa Chong Institution · College Orientation 2026</a></figcaption>
     </figure>
   </template>
