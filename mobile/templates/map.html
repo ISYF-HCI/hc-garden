@@ -1,0 +1,42 @@
+<div id="map-container" x-data="mapLegend">
+  <div id="map"></div>
+  <section id="map-legend" class="map-drawer" :class="{ expanded: expanded }" aria-label="Trail guide">
+    <template x-if="!chosen">
+      <div>
+        <h2>Campus trails</h2>
+        <template x-for="walk in $store.app.walks" :key="walk.id">
+          <button class="map-option" @click="choose(walk.id)">
+            <img :src="walk.photos[0].imageRef" alt="">
+            <div><strong x-text="walk.title"></strong><small x-text="walk.area+' · '+walk.stops.length+' stops'"></small></div>
+            <i :style="{background:walk.color}"></i>
+            <span class="material-icons">chevron_right</span>
+          </button>
+        </template>
+      </div>
+    </template>
+    <template x-if="chosen">
+      <div>
+        <div class="drawer-head">
+          <button @click="toggleDrawer()" :aria-expanded="expanded" aria-controls="map-stops">
+            <span class="material-icons" x-text="expanded?'expand_more':'expand_less'"></span>
+            <div><h2 x-text="chosen.title"></h2><small x-text="chosen.stops.length+' stops · '+chosen.plantCount+' plants'"></small></div>
+          </button>
+          <button class="dismiss" aria-label="All trails" @click="choose('all')"><span class="material-icons">close</span></button>
+        </div>
+        <div id="map-stops" x-show="expanded">
+          <template x-for="(stop,i) in chosen.stops" :key="stop.key">
+            <a class="stop-row" :href="stop.href">
+              <img :src="stop.image" alt="" loading="lazy"><b x-text="i+1"></b>
+              <div><strong x-text="stop.title"></strong><small x-text="stop.count+' species'"></small></div>
+              <span class="material-icons">chevron_right</span>
+            </a>
+          </template>
+        </div>
+        <div class="trail-actions">
+          <a class="begin" :href="chosen.stops[0].href"><span class="material-icons">directions_walk</span>Start trail</a>
+          <button @click="toggleDrawer()" x-text="expanded?'Show map':'View stops'"></button>
+        </div>
+      </div>
+    </template>
+  </section>
+</div>

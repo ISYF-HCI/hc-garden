@@ -1,0 +1,249 @@
+// js/map.js — Leaflet map implementation
+
+document.addEventListener('alpine:init', () => {
+  Alpine.data('mapLegend', () => ({
+    expanded: false,
+    get chosen() {
+      return this.$store.app.walks.find(w => w.id === this._trail);
+    },
+
+    init() {
+      window.addEventListener('focus-trail', e => this.choose(e.detail));
+      window.addEventListener('map-visible', () => {
+        const data = Alpine.store('app').data;
+        if (data && !this._map) this._initMap();
+        if (this._map) {
+          requestAnimationFrame(() => {
+            this._map.invalidateSize();
+          });
+        }
+      });
+
+      window.addEventListener('filter-changed', (e) => {
+        this.expanded = false;
+        this._type = e.detail.type;
+        this._trail = e.detail.trail;
+        if (this._map) {
+          this._updateVisibility();
+          this.$nextTick(() => this.fitTrail());
+        }
+      });
+    },
+
+    _initMap() {
+      const data = Alpine.store('app').data;
+      if (!data || !data['map']) return;
+      if (this._map) return;
+
+      const mapEl = document.getElementById('map');
+      if (!mapEl) return;
+
+      this._map = L.map('map', {
+        center: [1.326212, 103.805252],
+        zoom: 16,
+        minZoom: 15,
+        maxZoom: 19,
+        zoomSnap: 0.5
+      });
+
+      this._map.attributionControl.setPosition('topright');
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Retina mode requests one zoom above the display zoom. OSM ends at z19.
+        detectRetina: true,
+        maxNativeZoom: L.Browser.retina ? 18 : 19,
+        maxZoom: 20,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+      }).addTo(this._map);
+
+      L.imageOverlay('assets/maps/map_all.png', [[1.328214, 103.800920], [1.324215, 103.807922]]).addTo(this._map);
+
+      this._trailMarkers = {};
+      this._birdMarkers = {};
+      this._polygons = {};
+      this._showBird = null;
+      const settings = Alpine.store('app').filterSettings;
+      this._type = settings.type;
+      this._trail = settings.trail;
+
+      this._renderTrails(data);
+      this._renderBirds(data);
+      this._updateVisibility();
+      this.$nextTick(() => this.fitTrail());
+
+      this._onResize = () => this._map.invalidateSize();
+      window.addEventListener('resize', this._onResize);
+
+      setTimeout(() => this._map.invalidateSize(), 100);
+    },
+
+    _renderTrails(data) {
+      const mapData = data['map'];
+      for (let trailId in mapData) {
+        let trail = mapData[trailId];
+        if (!trail.route) continue;
+        trail.markers = [];
+        for (let routeId in trail.route) {
+          let route = trail.route[routeId];
+          let { title, latitude, longitude, imageRef } = route;
+          if (!latitude || !longitude) continue;
+
+          let thumbUrl = convertImgurURL(imageRef, 'm') || '';
+          let marker = L.marker([latitude, longitude], {
+            icon: L.divIcon({
+              className: 'trail-marker',
+              html: `<div style="background:${trail.color};color:white;font:bold 12px/21px sans-serif;text-align:center;width:25px;height:25px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.3);">${trail.markers.length + 1}</div>`,
+              iconSize: [25, 25],
+              iconAnchor: [12, 12]
+            })
+          }).addTo(this._map);
+
+          let popupContent = `<div style="min-width:120px;max-width:180px;text-align:center;cursor:pointer;" onclick="document.dispatchEvent(new CustomEvent('trail-callout-press',{detail:'${trailId}/${routeId}'}))">
+            <div style="font-size:14px;margin-bottom:4px;">${title}</div>
+            ${thumbUrl ? `<img src="${thumbUrl}" style="width:100%;height:80px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'">` : ''}
+          </div>`;
+
+          marker.bindPopup(popupContent, {
+            autoPanPaddingBottomRight: [20, 200]
+          });
+
+          let locKey = trailId + '/' + routeId;
+          marker._locationKey = locKey;
+          marker._trailId = trailId;
+          this._trailMarkers[locKey] = marker;
+          trail.markers.push(locKey);
+        }
+      }
+
+      document.addEventListener('trail-callout-press', (e) => {
+        const locKey = e.detail;
+        const [trailId, routeId] = locKey.split('/');
+        const data = Alpine.store('app').data;
+        const route = data['map'][trailId]?.route[routeId];
+        if (!route) return;
+        Alpine.store('app').navigate('overview', '#map/overview/' + trailId + '/' + routeId);
+      });
+    },
+
+    _renderBirds(data) {
+      const ffData = data['flora&fauna'];
+      if (!ffData) return;
+      for (let id in ffData) {
+        if (!id.startsWith('fauna-')) continue;
+        let details = ffData[id];
+        let { name, latitude, longitude, area, imageRef } = details;
+        if (!latitude || !longitude) continue;
+
+        let birdImg = convertImgurURL(Array.isArray(imageRef) ? imageRef[0] : imageRef, 'b');
+
+        let marker = L.marker([latitude, longitude], {
+          icon: L.divIcon({
+            className: 'bird-marker',
+            html: `<div style="width:44px;height:44px;border-radius:50%;border:2px solid white;background:lightgrey;overflow:hidden;cursor:pointer;">
+              <img src="${birdImg || ''}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.style.display='none'">
+            </div>`,
+            iconSize: [44, 44],
+            iconAnchor: [22, 22]
+          })
+        }).addTo(this._map);
+
+        marker._birdId = id;
+        this._birdMarkers[id] = marker;
+
+        marker.bindTooltip(name, { permanent: false, direction: 'top', offset: [0, -22] });
+
+        marker.on('click', () => {
+          if (this._showBird === id) {
+            this._showBird = null;
+            if (this._polygons[id]) this._polygons[id].remove();
+            this._map.closePopup();
+          } else {
+            if (this._showBird && this._polygons[this._showBird]) {
+              this._polygons[this._showBird].remove();
+            }
+            this._showBird = id;
+            if (this._polygons[id]) this._polygons[id].addTo(this._map);
+            this._map.closePopup();
+          }
+        });
+
+        if (area && area.length > 0) {
+          let latlngs = area.map(p => [p.latitude || p.lat, p.longitude || p.lng || p.lon]);
+          let polygon = L.polygon(latlngs, {
+            fillColor: '#0000FF',
+            fillOpacity: 0.12,
+            color: '#0000FF',
+            opacity: 0.12,
+            weight: 3
+          });
+          polygon._birdId = id;
+          polygon.on('click', () => {
+            Alpine.store('app').navigate('species', '#species/' + id);
+          });
+          this._polygons[id] = polygon;
+        }
+      }
+    },
+
+    toggleDrawer() {
+      this.expanded = !this.expanded;
+      this.$nextTick(() => {
+        document.getElementById("map-legend").scrollTop = 0;
+        this.fitTrail();
+      });
+    },
+
+    choose(trail) {
+      const app = Alpine.store('app');
+      app.filterSettings = { ...app.filterSettings, trail, type: { flora:true, fauna:trail === 'all' } };
+      window.dispatchEvent(new CustomEvent('filter-changed', { detail: app.filterSettings }));
+    },
+
+    fitTrail() {
+      const markers = Object.values(this._trailMarkers).filter(marker =>
+        this._trail === 'all' || marker._trailId === this._trail);
+      if (!markers.length) return;
+      this._map.closePopup();
+      this._map.invalidateSize();
+      const drawer = document.getElementById('map-legend');
+      const bottom = Math.min(drawer.offsetHeight, this._map.getSize().y * 0.69);
+      const bounds = L.latLngBounds(markers.map(marker => marker.getLatLng()));
+      this._map.fitBounds(bounds, {
+        paddingTopLeft:[30,45], paddingBottomRight:[30,bottom+24], animate:false
+      });
+    },
+
+    _updateVisibility() {
+      const data = Alpine.store('app').data;
+      if (!data) return;
+      const mapData = data['map'];
+
+      for (let trailId in mapData) {
+        let trail = mapData[trailId];
+        if (!trail.markers) continue;
+        let showTrailMarkers = this._type.flora && (this._trail === 'all' || this._trail === trailId);
+        trail.markers.forEach(key => {
+          let marker = this._trailMarkers[key];
+          if (marker) {
+            if (showTrailMarkers) {
+              if (!this._map.hasLayer(marker)) marker.addTo(this._map);
+            } else {
+              if (this._map.hasLayer(marker)) marker.remove();
+            }
+          }
+        });
+      }
+
+      for (let id in this._birdMarkers) {
+        let marker = this._birdMarkers[id];
+        if (this._type.fauna) {
+          if (!this._map.hasLayer(marker)) marker.addTo(this._map);
+        } else {
+          if (this._map.hasLayer(marker)) marker.remove();
+          if (this._polygons[id] && this._map.hasLayer(this._polygons[id])) {
+            this._polygons[id].remove();
+          }
+        }
+      }
+    }
+  }));
+});
