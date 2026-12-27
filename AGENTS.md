@@ -67,3 +67,5 @@ When asked to create a plan, write it to the `plans/` folder using the naming co
 The empty URL opens #trails (templates/trails.html). Stop sequence comes from map.route key order, including nonconsecutive IDs. js/app.js substitutes local assets/stops/{trailId}_{routeId}.jpg for the original stop URLs at startup. Preserve hotspot alignment when replacing photos. History is linked from Campus.
 Catalogue thumbnails are assets/thumbs/{speciesId}.jpg with remote fallback. Full species galleries still use the original imageRef URLs.
 Optional route.campusView contains a separate current view with credit. Only the original stop image has calibrated plant hotspots. Never transfer those positions to a different angle.
+
+Trail discovery uses #trails and #trails/{trailId}. js/components/trails.js builds the walk index before Leaflet creates markers. Saved trail IDs stay in localStorage. The trail sheet and map drawer share that index. focus-trail selects a walk, filter-changed synchronises visibility and the map fits its markers after the drawer renders. Counts are unique listed flora IDs per trail, not a survey of current plantings.

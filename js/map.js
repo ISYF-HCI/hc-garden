@@ -2,7 +2,13 @@
 
 document.addEventListener('alpine:init', () => {
   Alpine.data('mapLegend', () => ({
+    expanded: false,
+    get chosen() {
+      return this.$store.app.walks.find(w => w.id === this._trail);
+    },
+
     init() {
+      window.addEventListener('focus-trail', e => this.choose(e.detail));
       window.addEventListener('map-visible', () => {
         const data = Alpine.store('app').data;
         if (data && !this._map) this._initMap();
@@ -14,9 +20,13 @@ document.addEventListener('alpine:init', () => {
       });
 
       window.addEventListener('filter-changed', (e) => {
+        this.expanded = false;
         this._type = e.detail.type;
         this._trail = e.detail.trail;
-        if (this._map) this._updateVisibility();
+        if (this._map) {
+          this._updateVisibility();
+          this.$nextTick(() => this.fitTrail());
+        }
       });
     },
 
@@ -36,6 +46,7 @@ document.addEventListener('alpine:init', () => {
         zoomSnap: 0.5
       });
 
+      this._map.attributionControl.setPosition('topright');
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         // Retina mode requests one zoom above the display zoom. OSM ends at z19.
         detectRetina: true,
@@ -50,12 +61,14 @@ document.addEventListener('alpine:init', () => {
       this._birdMarkers = {};
       this._polygons = {};
       this._showBird = null;
-      this._type = { flora: true, fauna: true };
-      this._trail = 'all';
+      const settings = Alpine.store('app').filterSettings;
+      this._type = settings.type;
+      this._trail = settings.trail;
 
       this._renderTrails(data);
       this._renderBirds(data);
-      this._renderLegend(data);
+      this._updateVisibility();
+      this.$nextTick(() => this.fitTrail());
 
       this._onResize = () => this._map.invalidateSize();
       window.addEventListener('resize', this._onResize);
@@ -89,7 +102,9 @@ document.addEventListener('alpine:init', () => {
             ${thumbUrl ? `<img src="${thumbUrl}" style="width:100%;height:80px;object-fit:cover;border-radius:4px;" onerror="this.style.display='none'">` : ''}
           </div>`;
 
-          marker.bindPopup(popupContent);
+          marker.bindPopup(popupContent, {
+            autoPanPaddingBottomRight: [20, 200]
+          });
 
           let locKey = trailId + '/' + routeId;
           marker._locationKey = locKey;
@@ -169,41 +184,31 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    _renderLegend(data) {
-      const mapData = data['map'];
-      const legendEl = document.getElementById('map-legend');
-      if (!legendEl) return;
+    toggleDrawer() {
+      this.expanded = !this.expanded;
+      this.$nextTick(() => {
+        document.getElementById("map-legend").scrollTop = 0;
+        this.fitTrail();
+      });
+    },
 
-      let html = '';
-      for (let trailId in mapData) {
-        let trail = mapData[trailId];
-        if (!trail.name || !trail.color) continue;
-        html += `<div class="flex items-center py-2 px-2 cursor-pointer hover:bg-gray-100 rounded" data-trail-id="${trailId}">
-          <div class="w-5 h-5 rounded-full mr-3 flex-shrink-0" style="background:${trail.color};"></div>
-          <span class="flex-1 text-sm text-gray-700">${trail.name}</span>
-          <span class="material-icons text-gray-400 text-lg">chevron_right</span>
-        </div>`;
-      }
-      legendEl.innerHTML = html;
+    choose(trail) {
+      const app = Alpine.store('app');
+      app.filterSettings = { ...app.filterSettings, trail, type: { flora:true, fauna:trail === 'all' } };
+      window.dispatchEvent(new CustomEvent('filter-changed', { detail: app.filterSettings }));
+    },
 
-      legendEl.querySelectorAll('[data-trail-id]').forEach(el => {
-        el.addEventListener('click', () => {
-          let trailId = el.dataset.trailId;
-          const app = Alpine.store('app');
-          app.filterSettings = { ...app.filterSettings, trail: trailId, type: {flora:true, fauna:false} };
-          window.dispatchEvent(new CustomEvent('filter-changed', { detail: app.filterSettings }));
-          let trail = mapData[trailId];
-          if (trail && trail.markers && trail.markers.length > 0) {
-            let bounds = trail.markers
-              .map(key => this._trailMarkers[key])
-              .filter(m => m)
-              .map(m => m.getLatLng());
-            if (bounds.length > 0) {
-              this._map.invalidateSize();
-              this._map.fitBounds(L.latLngBounds(bounds), { paddingTopLeft: [32, 36], paddingBottomRight: [32, 36 + legendEl.offsetHeight] });
-            }
-          }
-        });
+    fitTrail() {
+      const markers = Object.values(this._trailMarkers).filter(marker =>
+        this._trail === 'all' || marker._trailId === this._trail);
+      if (!markers.length) return;
+      this._map.closePopup();
+      this._map.invalidateSize();
+      const drawer = document.getElementById('map-legend');
+      const bottom = Math.min(drawer.offsetHeight, this._map.getSize().y * 0.69);
+      const bounds = L.latLngBounds(markers.map(marker => marker.getLatLng()));
+      this._map.fitBounds(bounds, {
+        paddingTopLeft:[30,45], paddingBottomRight:[30,bottom+24], animate:false
       });
     },
 

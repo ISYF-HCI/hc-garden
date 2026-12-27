@@ -1,34 +1,85 @@
-<section class="walks" x-data="{ area: 'All', covers: {'trail-01':'route-10','trail-02':'route-08','trail-03':'route-01'} }">
-  <p class="eyebrow">Hwa Chong Institution</p>
-  <h2>Explore campus</h2>
-  <div class="areas">
-    <template x-for="option in ['All','High School','College']">
-      <button @click="area=option" :aria-pressed="area===option" x-text="option"></button>
-    </template>
+<section class="walks" x-data="walkExplorer" :class="{ 'walk-detail': selected }">
+  <div class="discover-tools" x-show="!selected">
+    <div class="trail-search">
+      <span class="material-icons">search</span>
+      <input type="search" placeholder="Find trails or plants" aria-label="Find trails, plants or places" x-model="query">
+      <button :aria-pressed="onlySaved" aria-label="Saved trails only" @click="onlySaved=!onlySaved">
+        <span class="material-icons" x-text="onlySaved?'bookmark':'bookmark_border'"></span>
+      </button>
+    </div>
+    <div class="areas">
+      <template x-for="(name,i) in ['All','High School','College']">
+        <button @click="area=name" :aria-pressed="area===name">
+          <span class="material-icons" x-text="['park','account_balance','school'][i]"></span>
+          <span x-text="i ? name : 'All trails'"></span>
+        </button>
+      </template>
+    </div>
+    <h1 x-text="onlySaved?'Saved trails':'Explore HC Garden'"></h1>
   </div>
   <div class="walk-grid">
-    <template x-for="(trail,id) in $store.app.data.map" :key="id">
-      <article x-show="area==='All' || trail.name.includes('('+area+')')" x-data="{ stops: Object.keys(trail.route) }">
-        <a class="cover" :href="'#map/overview/'+id+'/'+stops[0]">
-          <img :src="trail.route[covers[id] || stops[0]].campusView?.src || trail.route[covers[id] || stops[0]].imageRef"
-               @error.once="$el.src=trail.route[covers[id] || stops[0]].imageRef" alt="">
-          <span class="zone" x-text="trail.name.split('(')[1].replace(')','')"></span>
-        </a>
-        <div class="summary">
-          <h3 x-text="trail.name.split(' (')[0]"></h3>
-          <p x-text="stops.length+' stops · Starts at '+trail.route[stops[0]].title"></p>
-          <div class="choices">
-            <a class="action" :href="'#map/overview/'+id+'/'+stops[0]">Start trail <span class="material-icons">arrow_forward</span></a>
-            <button class="map-link" @click="$store.app.focusTrail(id)"><span class="material-icons">map</span> Map</button>
-          </div>
-          <details>
-            <summary>View stops</summary>
-            <template x-for="(key,i) in stops" :key="key">
-              <a :href="'#map/overview/'+id+'/'+key"><b x-text="i+1"></b><span x-text="trail.route[key].title"></span></a>
+    <template x-for="walk in visibleWalks" :key="walk.id">
+      <article x-data="{ slide:0 }">
+        <div class="landscape">
+          <div class="reel" x-ref="reel" @scroll.passive="if ($el.clientWidth) slide=Math.round($el.scrollLeft/$el.clientWidth)">
+            <template x-for="photo in walk.photos" :key="photo.imageRef">
+              <a :href="'#trails/'+walk.id" :tabindex="selected?-1:0" :aria-label="walk.title+' · '+photo.title">
+                <img :src="photo.campusView?.src || photo.imageRef" :alt="photo.title"
+                  @error.once="$el.src=photo.imageRef">
+              </a>
             </template>
-          </details>
+          </div>
+          <a href="#trails" class="round back" x-show="selected" aria-label="All trails"><span class="material-icons">arrow_back</span></a>
+          <button class="round bookmark" :aria-pressed="saved.includes(walk.id)" :aria-label="'Save '+walk.title" @click="toggleSaved(walk.id)">
+            <span class="material-icons" x-text="saved.includes(walk.id)?'bookmark':'bookmark_border'"></span>
+          </button>
+          <div class="photo-dots">
+            <template x-for="(photo,i) in walk.photos" :key="i">
+              <button :aria-label="'View '+photo.title" :aria-pressed="slide===i"
+                @click="$refs.reel.scrollTo({left:i*$refs.reel.clientWidth,behavior:'smooth'})"></button>
+            </template>
+          </div>
+          <span class="photo-count" x-show="selected"><span class="material-icons">photo_library</span><span x-text="(slide+1)+' / '+walk.photos.length"></span></span>
+        </div>
+        <div class="walk-body">
+          <a :href="'#trails/'+walk.id" class="walk-name">
+            <h2 x-text="walk.title"></h2>
+            <p x-text="'Hwa Chong Institution · '+walk.area"></p>
+            <span class="material-icons forward" x-show="!selected">chevron_right</span>
+          </a>
+          <p class="facts" x-show="!selected"><span class="material-icons">place</span><span x-text="walk.stops.length+' stops'"></span>
+            <span class="material-icons">eco</span><span x-text="walk.plantCount+' plants'"></span></p>
+          <template x-if="selected">
+            <div>
+              <div class="metrics">
+                <div><strong x-text="walk.stops.length"></strong>Trail stops</div>
+                <div><strong x-text="walk.plantCount"></strong>Plants listed</div>
+              </div>
+              <div class="itinerary">
+                <h3>On this trail</h3>
+                <template x-for="(stop,i) in walk.stops" :key="stop.key">
+                  <a :href="stop.href" class="stop-row">
+                    <img loading="lazy" :src="stop.image" alt="">
+                    <b x-text="i+1"></b>
+                    <div><small x-show="!i">Start here</small><strong x-text="stop.title"></strong>
+                      <small x-text="stop.count+' species'"></small></div>
+                    <span class="material-icons">chevron_right</span>
+                  </a>
+                </template>
+              </div>
+              <div class="trail-actions">
+                <a class="begin" :href="walk.stops[0].href"><span class="material-icons">directions_walk</span>Start trail</a>
+                <button @click="$store.app.focusTrail(walk.id)"><span class="material-icons">map</span>Map</button>
+              </div>
+            </div>
+          </template>
         </div>
       </article>
     </template>
   </div>
+  <div x-show="!visibleWalks.length" class="no-walks">
+    <p x-text="onlySaved && !saved.length?'Tap the bookmark on a trail to save it.':'No matching trails'"></p>
+    <button class="action" @click="area='All';query='';onlySaved=false">Show all trails</button>
+  </div>
+  <a class="floating-map" x-show="!selected" href="#map"><span class="material-icons">map</span>Map</a>
 </section>
