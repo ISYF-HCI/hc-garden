@@ -1,0 +1,297 @@
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.leaflet-container {
+  z-index: 0;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.leaflet-popup-content {
+  margin: 10px;
+  min-width: 120px;
+}
+
+.pulse-circle {
+  position: absolute;
+  border: 3px solid gold;
+  border-radius: 50%;
+  animation: pulse-ring 2s ease-in-out infinite;
+}
+
+.species-image-placeholder {
+  background-color: #ededed;
+  width: 100%;
+  min-height: 100px;
+}
+
+.species-image .species-image-square {
+  aspect-ratio: 1;
+  background: #ededed;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.overview-image-square {
+  height: min(65dvh, var(--app-height));
+  background: #ededed;
+  overflow: hidden;
+}
+
+.historical-image-container {
+  background-color: #DBDBDB;
+  width: 100%;
+}
+
+img.onerror-fallback {
+  background-color: #ededed;
+}
+
+:root {
+  --header-h: 56px;
+  --tabbar-h: 56px;
+  --app-top: calc(var(--header-h) + env(safe-area-inset-top));
+  --app-height: calc(100dvh - var(--app-top) - var(--tabbar-h) - env(safe-area-inset-bottom));
+}
+
+.app-header {
+  top: env(safe-area-inset-top);
+  height: var(--header-h);
+}
+
+.app-main {
+  margin-top: var(--app-top);
+  height: var(--app-height);
+}
+
+#map-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+#map-legend {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-overlay img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+.filter-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: white;
+  overflow-y: auto;
+}
+
+.filter-dialog::backdrop {
+  background: rgba(0,0,0,0.5);
+}
+
+.text-justify {
+  text-align: justify;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* PWA landscape mode */
+@media (display-mode: standalone) and (orientation: landscape) {
+  :root {
+    --header-h: 40px;
+  }
+  #map-legend {
+    max-height: 120px;
+  }
+  .species-detail-layout {
+    display: flex;
+    gap: 1rem;
+  }
+  .species-detail-layout .species-image {
+    flex: 0 0 40%;
+    max-height: calc(100dvh - var(--header-h) - var(--tabbar-h));
+    overflow: hidden;
+  }
+  .species-detail-layout .species-info {
+    flex: 1;
+    overflow-y: auto;
+    max-height: calc(100dvh - var(--header-h) - var(--tabbar-h));
+  }
+}
+
+:root { --pine:#164A37; --sage:#DCE9D5; --paper:#F8F7F0; --ink:#202C25; }
+body, #route-trails, #route-catalog, #route-campus, header.app-header, body nav {
+  background:var(--paper); color:var(--ink); font-family:Lato,system-ui,sans-serif;
+}
+body header h1 {font-weight:800;color:var(--pine);font-size:19px;max-width:75%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body nav a {color:#57645c}
+body nav a span:last-child {font-size:12px;font-weight:700}
+body nav a.text-blue-500,body .text-blue-700,body .text-blue-500 {color:var(--pine)}
+body nav a.text-blue-500 .material-icons {background:var(--sage);border-radius:22px;padding:2px 16px}
+body .bg-blue-500 {background:var(--pine)}
+#route-campus article {background:white;border-radius:21px;border:1px solid #e3e7df}
+.eyebrow {color:#A52228;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;font-size:11px}
+.action,.steps {display:flex;align-items:center;gap:8px;font-weight:700}
+.action {border-radius:32px;font-size:14px;justify-content:center;min-height:44px;background:var(--pine);color:white;padding:10px 18px}
+.steps {background:var(--sage);color:var(--pine)}
+.steps {justify-content:space-between;font-weight:700;font-size:14px;position:sticky;top:0;z-index:5}
+.steps a {padding:12px 16px}
+#route-overview .overview-image-square {height:min(49dvh,520px)}
+#route-catalog input {background:transparent}
+#route-catalog .hover\:bg-gray-50 {margin:10px 14px;background:white;overflow:hidden;border-radius:15px}
+#route-catalog .overflow-auto {max-height:none!important}
+#route-catalog .bg-gray-100 {background:var(--sage)}
+#map-legend {border-radius:18px 18px 0 0}
+#route-species, #route-info {color:var(--ink)}
+#route-species > div, #route-info > div {max-width:760px;margin:auto}
+.campus-photos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.campus-photos img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}
+.campus-photos figcaption {font-size:14px;margin-top:6px;font-weight:700;color:var(--pine)}
+
+/* Trail discovery and guided walks */
+:root {--fresh:#b3ed85;--dock:calc(var(--tabbar-h) + env(safe-area-inset-bottom));--muted:#59635d}
+body nav,body #route-trails {background:#fff}
+body nav a.text-blue-500 .material-icons {background:none;padding:0}
+body nav a.text-blue-500 {font-weight:900;color:var(--pine)}
+body nav a.text-gray-400 {color:#68716d}
+.app-main.immersive {margin-top:0;height:calc(100dvh - var(--dock))}
+.walks {margin:auto;max-width:1240px;padding:calc(18px + env(safe-area-inset-top)) 18px 88px;line-height:1.35}
+.trail-search,.areas,.areas button,.round,.facts,.trail-actions,.trail-actions>*,.floating-map,.photo-count,.stop-row,.metrics {display:flex;align-items:center}
+.trail-search {gap:10px;padding:0 6px 0 16px;background:#f1f3ee;border-radius:50px;height:49px}
+.trail-search input {background:none;flex:1;min-width:0;font-size:16px;outline:none}
+.trail-search:focus-within {box-shadow:0 0 0 2px var(--pine)}
+.trail-search input::placeholder {color:#59635d}
+.trail-search button,.round {width:39px;height:39px;border-radius:50%;background:white;display:grid;place-items:center}
+.areas {gap:9px;margin:15px -18px 21px;padding:0 18px;overflow-x:auto;scrollbar-width:none}
+.areas button {border-radius:13px;padding:10px 14px;gap:6px;border:1px solid #d9ded7;font-size:14px;font-weight:700;white-space:nowrap}
+.areas button .material-icons {font-size:19px;color:var(--pine)}
+.areas button[aria-pressed=true] {border-color:var(--pine);background:#eff9e9;color:var(--pine)}
+.trail-search button[aria-pressed=true],.bookmark[aria-pressed=true] {color:var(--pine);background:var(--fresh)}
+.walks h1,.walks h2,.itinerary h3,.map-drawer h2 {font-weight:900;letter-spacing:-.035em}
+.walks h1 {font-size:26px;line-height:1.15;margin-bottom:16px}
+.walk-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:25px}
+.landscape {position:relative;isolation:isolate}
+.reel {border-radius:17px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#dce9d5}
+.reel::-webkit-scrollbar,.areas::-webkit-scrollbar {display:none}
+.reel a {scroll-snap-align:start;flex:0 0 100%;min-width:0}
+.reel img {width:100%;object-fit:cover;height:clamp(206px,59vw,306px)}
+.landscape:after {position:absolute;inset:auto 0 0;height:28%;background:linear-gradient(transparent,#07140870);content:"";pointer-events:none;border-radius:0 0 17px 17px;z-index:1}
+.round {position:absolute;top:12px;box-shadow:0 1px 6px #12231726;z-index:2;color:#203326}
+.bookmark {right:12px}
+.back {left:15px}
+.photo-dots {position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;z-index:2}
+.photo-dots button {width:18px;height:34px;display:grid;place-items:center}
+.photo-dots button:after {content:"";width:7px;height:7px;background:#ffffff9c;border-radius:50%;box-shadow:0 1px 4px #0003}
+.photo-dots button[aria-pressed=true]:after {background:white;transform:scale(1.32)}
+.walk-name {display:block;position:relative;margin-top:12px;padding-right:24px}
+.walk-name h2 {font-size:21px}
+.walk-name p,.facts {font-size:14px;color:var(--muted);margin-top:3px}
+.forward {position:absolute;top:10px;right:0}
+.facts {gap:5px;font-weight:700;margin-top:7px}
+.facts .material-icons {font-size:17px;color:var(--pine)}
+.facts .material-icons:not(:first-child) {margin-left:11px}
+.floating-map,.trail-actions {position:fixed;left:50%;transform:translateX(-50%);z-index:10;background:white}
+.floating-map {bottom:calc(var(--dock) + 14px);background:var(--fresh);border-radius:40px;color:#143425;padding:13px 23px;gap:7px;box-shadow:0 3px 16px #001e1738;font-weight:900}
+.floating-map .material-icons,.trail-actions .material-icons {font-size:21px}
+.no-walks {text-align:center;padding:35px 0}
+.no-walks button {margin:16px auto}
+.walk-detail {max-width:770px;padding:0 0 94px}
+.walk-detail .walk-grid {display:block}
+.walk-detail .reel {border-radius:0}
+.walk-detail .reel img {height:clamp(265px,41dvh,470px)}
+.walk-detail .reel a {cursor:default}
+.walk-detail .round {top:calc(env(safe-area-inset-top) + 15px)}
+.walk-detail .photo-dots {bottom:26px}
+.photo-count {position:absolute;bottom:36px;right:16px;gap:6px;border-radius:20px;background:#13201db8;color:white;padding:6px 10px;z-index:2;font-size:12px;font-weight:700}
+.photo-count .material-icons {font-size:15px}
+.walk-detail .walk-body {position:relative;z-index:2;background:white;margin-top:-23px;border-radius:24px 24px 0 0;padding:22px 22px 0}
+.walk-detail .walk-name {margin:0;pointer-events:none;padding:0}
+.walk-detail .walk-name h2 {font-size:30px}
+.metrics {border-block:1px solid #e4e8e2;margin:19px 0;padding:16px 0}
+.metrics div {flex:1;font-size:14px;color:var(--muted)}
+.metrics div+div {border-left:1px solid #dce2dc;padding-left:25px}
+.metrics strong {display:block;font-size:25px;line-height:1.15;color:var(--ink);font-weight:900}
+.itinerary h3 {font-size:21px;margin:0 0 10px}
+.stop-row {gap:17px;position:relative;padding:10px 0 10px 7px;min-height:80px}
+.stop-row:not(:last-child):before {content:"";position:absolute;left:4px;top:26px;height:100%;border-left:2px dashed #b9d5b7}
+.stop-row img {width:65px;height:60px;border-radius:11px;object-fit:cover}
+.stop-row b {position:absolute;left:-5px;top:6px;width:25px;line-height:21px;text-align:center;border-radius:50%;background:var(--pine);color:white;border:2px solid white;font-size:12px}
+.stop-row div {flex:1}
+.stop-row small {display:block;color:var(--muted);font-size:13px}
+.stop-row small:first-child {color:#247449;font-weight:800}
+.stop-row .material-icons {font-size:20px;color:var(--muted)}
+.trail-actions {bottom:var(--dock);width:min(100%,770px);gap:12px;padding:12px 18px;border-top:1px solid #e5e9e2}
+.trail-actions>* {background:#eff2ec;justify-content:center;gap:6px;flex:1;height:48px;border-radius:40px;font-weight:900}
+.trail-actions .begin {background:var(--fresh);flex:1.28}
+@media(max-width:410px){
+ .areas {gap:6px}
+ .areas button {font-size:13px;padding:10px 9px;gap:4px}
+}
+@media(min-width:740px){
+ .walks:not(.walk-detail) {padding-inline:36px;padding-top:32px}
+ .trail-search {max-width:550px}
+ .walks h1 {font-size:33px;margin:25px 0}
+ .walks:not(.walk-detail) .reel img {height:clamp(205px,21vw,270px)}
+}
+
+/* The drawer shares its stop order with the trail details. */
+#map {background:#e7eddf}
+#map-legend.map-drawer {position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,570px);padding:18px 20px 10px;max-height:43%;background:white;box-shadow:0 -4px 24px #16291518;border-radius:23px 23px 0 0;z-index:2}
+#map-legend.map-drawer.expanded {max-height:69%}
+.map-drawer h2 {font-size:22px;line-height:1.25}
+.map-option,.drawer-head,.drawer-head button {display:flex;align-items:center;gap:13px;text-align:left}
+.map-option {width:100%;padding:9px 0}
+.map-option+.map-option {border-top:1px solid #edf0eb}
+.map-option img {height:45px;width:55px;object-fit:cover;border-radius:10px}
+.map-option div,.drawer-head button:first-child {flex:1}
+.map-option i {width:10px;height:10px;border-radius:50%}
+.map-drawer small {display:block;color:var(--muted);font-size:14px}
+.map-drawer .trail-actions {position:sticky;bottom:-10px;left:auto;transform:none;padding:12px 0}
+.drawer-head {position:sticky;top:-18px;background:white;padding:15px 0;z-index:1;margin-top:-18px}
+.drawer-head .dismiss {display:grid;place-items:center;border-radius:50%;background:#f1f4ee;width:38px;height:38px}
+#map-stops {padding:0 4px}
+.garden-view {margin:auto;width:min(94vw,760px);padding:0 15px 15px;border-radius:18px;color:var(--pine)}
+.garden-view::backdrop {background:rgba(9,25,18,.87)}
+.garden-view img {width:100%;max-height:74dvh;object-fit:contain;border-radius:10px}

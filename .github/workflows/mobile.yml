@@ -17,6 +17,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ${{ inputs.target == 'android' && 'ubuntu-latest' || 'macos-26' }}
     timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,9 +48,14 @@ jobs:
         if: inputs.target == 'android'
         with:
           name: HC-Garden-Android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Restore private gallery for internal testing
+        if: inputs.target == 'testflight'
+        env:
+          GARDEN_PHOTO_KEY: ${{ secrets.GARDEN_PHOTO_KEY }}
+        run: node scripts/mobile/restore.mjs
       - name: Prepare Xcode project
         if: inputs.target != 'android'
         run: |
@@ -60,9 +68,6 @@ jobs:
       - name: Sign and upload to App Store Connect
         if: inputs.target == 'testflight'
         env:
-          IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
-          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
-          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
           ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

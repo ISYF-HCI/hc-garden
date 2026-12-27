@@ -1,0 +1,12 @@
+assets/images/
+.DS_Store
+node_modules/
+dist/
+/android/
+/ios/
+
+*.p8
+*.p12
+*.mobileprovision
+GARDEN_PHOTO_KEY*
+.env*
