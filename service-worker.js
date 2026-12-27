@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `hc-garden:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v5`;
+const CACHE_NAME = `${CACHE_PREFIX}v6`;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(URLS)));
@@ -63,6 +63,7 @@ const URLS = [
   "index.html",
   "vendor/alpine.min.js",
   "js/app.js",
+  "js/components/trails.js",
   "js/components/clickable-image.js",
   "js/components/ff-entry.js",
   "js/components/ff-list.js",

@@ -40,7 +40,7 @@
   <div x-show="!$store.app.loading && !$store.app.error" x-cloak>
 
     <!-- HEADER BAR -->
-    <header class="app-header fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-center px-4 z-30">
+    <header x-show="$store.app.currentRoute !== 'trails'" class="app-header fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-center px-4 z-30">
       <template x-if="$store.app.currentRoute === 'overview' || $store.app.currentRoute === 'species'">
         <button @click="history.back()" class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-gray-600 hover:text-gray-800">
           <span class="material-icons">arrow_back</span>
@@ -55,10 +55,10 @@
     </header>
 
     <!-- CONTENT AREA (below header) -->
-    <main class="app-main relative overflow-hidden box-border">
+    <main :class="{ immersive: $store.app.currentRoute === 'trails' }" class="app-main relative overflow-hidden box-border">
 
       <!-- MAP — always rendered, position:absolute with fixed dimensions, never changes -->
-      <div id="route-map"></div>
+      <div id="route-map" :inert="$store.app.currentRoute !== 'map'"></div>
       <!-- WHITE COVER — hides map when another tab is active, toggled imperatively -->
       <div id="route-map-cover"></div>
 
@@ -171,6 +171,7 @@
 
   <!-- SCRIPTS -->
   <script src="js/utils.js"></script>
+  <script src="js/components/trails.js"></script>
   <script src="js/app.js"></script>
   <script src="js/components/filter-modal.js"></script>
   <script src="js/components/ff-list.js"></script>

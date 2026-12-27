@@ -28,7 +28,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     get points() {
-      return this.params.points || [];
+      return (this.params.points || []).filter(point => this.getDetails(point.name));
     },
 
     get speciesAtStop() {

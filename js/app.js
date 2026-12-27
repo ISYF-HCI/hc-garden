@@ -3,6 +3,8 @@
 document.addEventListener('alpine:init', () => {
   Alpine.store('app', {
     data: null,
+    trailId: null,
+    walks: [],
     loading: true,
     error: null,
     currentRoute: 'map',
@@ -50,6 +52,7 @@ document.addEventListener('alpine:init', () => {
         }
       }
 
+      this.walks = indexWalks(this.data);
       tplResults.forEach(function(result, i) {
         const html = result.status === 'fulfilled' ? result.value : '';
         if (html) {
@@ -90,6 +93,8 @@ document.addEventListener('alpine:init', () => {
     _handleHash() {
       const hash = window.location.hash || '#trails';
       const parsed = parseRoute(hash);
+      this.trailId = parsed.screen === 'trails' && this.walks.some(w => w.id === parsed.trailId)
+        ? parsed.trailId : null;
       this.currentRoute = parsed.screen;
       const routeContainer = document.getElementById('route-' + parsed.screen);
       if (routeContainer) routeContainer.scrollTop = 0;
@@ -113,7 +118,7 @@ document.addEventListener('alpine:init', () => {
     focusTrail(id) {
       this.navigate('map', '#map');
       requestAnimationFrame(() => {
-        document.querySelector('#map-legend [data-trail-id="' + id + '"]')?.click();
+        window.dispatchEvent(new CustomEvent('focus-trail', {detail:id}));
       });
     },
 

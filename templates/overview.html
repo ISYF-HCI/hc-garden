@@ -1,9 +1,9 @@
 <div x-data="clickableImage">
   <template x-if="params.keys">
     <div class="steps">
-      <a aria-label="Previous stop" :href="params.index ? '#map/overview/'+params.trailId+'/'+params.keys[params.index-1] : '#trails'" class="material-icons">chevron_left</a>
-      <a href="#trails" x-text="'Stop '+(params.index+1)+' of '+params.keys.length"></a>
-      <a :href="params.index+1 < params.keys.length ? '#map/overview/'+params.trailId+'/'+params.keys[params.index+1] : '#trails'"
+      <a aria-label="Previous stop" :href="params.index ? '#map/overview/'+params.trailId+'/'+params.keys[params.index-1] : '#trails/'+params.trailId" class="material-icons">chevron_left</a>
+      <a :href="'#trails/'+params.trailId" x-text="'Stop '+(params.index+1)+' of '+params.keys.length"></a>
+      <a :href="params.index+1 < params.keys.length ? '#map/overview/'+params.trailId+'/'+params.keys[params.index+1] : '#trails/'+params.trailId"
          x-text="params.index+1 < params.keys.length ? 'Next →' : 'Finish'"></a>
     </div>
   </template>

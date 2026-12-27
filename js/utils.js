@@ -62,7 +62,7 @@ function parseRoute(hash) {
     }
     return { screen: 'map' };
   }
-  if (parts[0] === 'trails') return { screen: 'trails' };
+  if (parts[0] === 'trails') return { screen: 'trails', trailId: parts[1] };
   if (parts[0] === 'catalog') return { screen: 'catalog' };
   if (parts[0] === 'campus') return { screen: 'campus' };
   if (parts[0] === 'species' && parts[1]) return { screen: 'species', id: parts[1] };
