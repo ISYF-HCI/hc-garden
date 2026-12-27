@@ -7,7 +7,19 @@
          x-text="params.index+1 < params.keys.length ? 'Next →' : 'Finish'"></a>
     </div>
   </template>
-  <div class="overflow-hidden">
+  <template x-if="params.campusView">
+    <figure x-show="!archive" class="mx-auto max-w-2xl">
+      <img :src="params.campusView.src" :alt="params.campusView.alt"
+           class="w-full object-cover" style="max-height:49dvh" @error="archive=true; unavailable=true">
+      <figcaption class="px-5 pt-2 text-sm"><a class="underline" :href="params.campusView.source"
+         target="_blank" rel="noopener noreferrer">Hwa Chong Institution · College Orientation 2026</a></figcaption>
+    </figure>
+  </template>
+  <div x-show="params.campusView && !unavailable" class="mx-auto max-w-2xl px-5 pt-3">
+    <button class="action" @click="archive=!archive"
+      x-text="archive ? 'Show 2026 view' : 'Explore plants in the archive photo'"></button>
+  </div>
+  <div class="overflow-hidden" x-show="!params.campusView || archive">
     <template x-if="imageUrl && !imageUnavailable">
       <div class="overview-image-square relative" style="width:100%;" x-ref="overviewContainer">
         <img :src="blurImageUrl" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110" aria-hidden="true">
@@ -34,7 +46,7 @@
     </template>
     <p x-show="imageUnavailable" class="mx-auto max-w-2xl px-5 pt-5 text-sm text-gray-600">The trail photo is unavailable.</p>
   </div>
-  <p x-show="params.photoReview" class="mx-auto max-w-2xl px-5 pt-3 text-sm font-semibold" style="color:#A52228">Archive photo · The surroundings and planting may have changed.</p>
+  <p x-show="params.photoReview && (!params.campusView || archive)" class="mx-auto max-w-2xl px-5 pt-3 text-sm font-semibold" style="color:#A52228">Archive photo · The surroundings and planting may have changed.</p>
   <section x-show="speciesAtStop.length" class="mx-auto max-w-2xl p-5">
     <h2 class="text-lg font-semibold text-gray-800">Species at this stop</h2>
     <ul class="mt-2 divide-y divide-gray-100">

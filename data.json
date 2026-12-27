@@ -54,7 +54,7 @@
           "longitude": 103.801335
         }
       ],
-      "description": "This male black-naped oriole pecks at its brilliant yellow feathers on a tree behind Science Research Centre. Exclusive to South and Southeast Asia, this residential bird is ranked among the top 10 most common bird species in Singapore. The species has been spotted all over Hwa Chong campus, from college canteen to the drive along HCIS.\nThe cheerfully-coloured bird is also a skillful singer, with over 50 types of calls! The famous chinese poem '两个黄鹂鸣翠柳' manifests the singing of two orioles during spring.",
+      "description": "This male black-naped oriole pecks at its brilliant yellow feathers on a tree behind the Scholastic Renaissance Centre. Exclusive to South and Southeast Asia, this residential bird is ranked among the top 10 most common bird species in Singapore. The species has been spotted all over Hwa Chong campus, from college canteen to the drive along HCIS.\nThe cheerfully-coloured bird is also a skillful singer, with over 50 types of calls! The famous chinese poem '两个黄鹂鸣翠柳' manifests the singing of two orioles during spring.",
       "imageRef": [
         "https://i.imgur.com/4AQ1Glu.jpg",
         "https://i.imgur.com/0wrZcHv.jpg"
@@ -561,7 +561,7 @@
       "smallImage": "https://i.imgur.com/LXnGhqV.jpg"
     },
     "flora-001": {
-      "description": "Located along the Science Research Centre, the Pomelo tree, like most of the species in the citrus family, has fragrant white blossoms. It is, in fact, the largest of all citrus fruits.\nIn the past, there used to be 2 Pomelos planted in the SRC compound, and 3 more grown in High School. However, due to difficulties in cultivating the Pomelo, this has become the only one left within the school campus today. Nonetheless, viable fruits can still be produced as the flowers of most citrus trees are self-pollinating.",
+      "description": "Located along the Scholastic Renaissance Centre, the Pomelo tree, like most of the species in the citrus family, has fragrant white blossoms. It is, in fact, the largest of all citrus fruits.\nIn the past, there used to be 2 Pomelos planted in the SRC compound, and 3 more grown in High School. However, due to difficulties in cultivating the Pomelo, this has become the only one left within the school campus today. Nonetheless, viable fruits can still be produced as the flowers of most citrus trees are self-pollinating.",
       "imageRef": ["https://i.imgur.com/s7iHyqx.jpg"],
       "locations": "trail-02/route-02,trail-03/route-11",
       "name": "Pomelo",
@@ -2036,6 +2036,7 @@
           "title": "College Block B"
         },
         "route-03": {
+          "campusView": {"src": "https://isomer-user-content.by.gov.sg/753/44984114-aa6b-4233-a17a-b7861d35b9da/O81.jpg", "alt": "Central Plaza during College Orientation", "source": "https://www.hci.edu.sg/news-and-events/college-orientation-2026/"},
           "imageRef": "https://i.imgur.com/qMKrXq9.jpg",
           "latitude": 1.325477,
           "longitude": 103.806146,
@@ -2642,7 +2643,7 @@
             }
           ],
           "smallImage": "https://i.imgur.com/fEJJo0a.png",
-          "title": "Science Research Centre"
+          "title": "Scholastic Renaissance Centre"
         },
         "route-03": {
           "imageRef": "https://i.imgur.com/QHC3jeH.jpg",
@@ -3317,6 +3318,7 @@
       "name": "Kah Kee Trail (High School)",
       "route": {
         "route-01": {
+          "campusView": {"src": "https://isomer-user-content.by.gov.sg/753/fd87b404-67f8-4110-88dc-aa06f7fffc15/O2.jpg", "alt": "Clock Tower steps during College Orientation", "source": "https://www.hci.edu.sg/news-and-events/college-orientation-2026/"},
           "imageRef": "https://i.imgur.com/f6QnVm7.jpg",
           "latitude": 1.326633,
           "longitude": 103.80367,

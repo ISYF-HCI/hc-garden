@@ -147,7 +147,8 @@ document.addEventListener('alpine:init', () => {
         let route = trail.route[routeId];
         this._routeParams = {
           trailId, routeId,
-          photoReview: ['trail-01/route-12', 'trail-03/route-01', 'trail-03/route-15'].includes(trailId + '/' + routeId),
+          campusView: route.campusView,
+          photoReview: route.campusView || ['trail-02/route-02', 'trail-03/route-15'].includes(trailId + '/' + routeId),
           keys: Object.keys(trail.route),
           index: Object.keys(trail.route).indexOf(routeId),
           title: route.title,

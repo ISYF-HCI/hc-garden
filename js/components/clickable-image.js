@@ -1,6 +1,8 @@
 // js/components/clickable-image.js
 document.addEventListener('alpine:init', () => {
   Alpine.data('clickableImage', () => ({
+    archive: false,
+    unavailable: false,
     imageLoaded: false,
     imageUnavailable: false,
     imageWidth: 0,
@@ -37,6 +39,8 @@ document.addEventListener('alpine:init', () => {
 
     init() {
       this.$watch('imageUrl', (url) => {
+        this.archive = false;
+        this.unavailable = false;
         if (url !== this._lastUrl) {
           this._lastUrl = url;
           this.imageLoaded = false;

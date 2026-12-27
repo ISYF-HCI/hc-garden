@@ -22,7 +22,7 @@ Contains information about all species found on campus. Each entry is keyed by a
 {
   "flora&fauna": {
     "flora-001": {
-      "description": "Located along the Science Research Centre, the Pomelo tree...",
+      "description": "Located along the Scholastic Renaissance Centre, the Pomelo tree...",
       "imageRef": ["https://i.imgur.com/s7iHyqx.jpg"],
       "locations": "trail-02/route-02,trail-03/route-11",
       "name": "Pomelo",

@@ -10,7 +10,8 @@
     <template x-for="(trail,id) in $store.app.data.map" :key="id">
       <article x-show="area==='All' || trail.name.includes('('+area+')')" x-data="{ stops: Object.keys(trail.route) }">
         <a class="cover" :href="'#map/overview/'+id+'/'+stops[0]">
-          <img :src="trail.route[covers[id] || stops[0]].imageRef" alt="">
+          <img :src="trail.route[covers[id] || stops[0]].campusView?.src || trail.route[covers[id] || stops[0]].imageRef"
+               @error.once="$el.src=trail.route[covers[id] || stops[0]].imageRef" alt="">
           <span class="zone" x-text="trail.name.split('(')[1].replace(')','')"></span>
         </a>
         <div class="summary">

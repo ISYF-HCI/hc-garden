@@ -205,3 +205,6 @@ body .bg-blue-500 {background:var(--pine)}
 #map-legend {border-radius:18px 18px 0 0}
 #route-species, #route-info {color:var(--ink)}
 #route-species > div, #route-info > div {max-width:760px;margin:auto}
+.campus-photos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.campus-photos img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}
+.campus-photos figcaption {font-size:14px;margin-top:6px;font-weight:700;color:var(--pine)}
