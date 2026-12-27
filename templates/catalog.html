@@ -30,7 +30,7 @@
     <template x-for="item in getFaunaDisplay()" :key="item.id">
       <div class="flex items-center border-b border-gray-100 cursor-pointer hover:bg-gray-50" @click="viewSpecies(item)" style="height:100px;">
         <div class="w-[100px] h-[100px] flex-shrink-0 bg-gray-200 overflow-hidden">
-          <img :src="getImageSrc(item.imageRef)" class="w-full h-full object-cover" loading="lazy" @error="$event.target.style.display='none'">
+          <img :src="'assets/thumbs/' + item.id + '.jpg'" class="w-full h-full object-cover" loading="lazy" @error="if (!$el.dataset.tried) { $el.dataset.tried='1'; $el.src=getImageSrc(item.imageRef) } else { $el.hidden=true }" >
         </div>
         <div class="flex-1 px-3 py-2 overflow-hidden">
           <p class="text-base font-medium text-gray-700 truncate" x-text="item.name"></p>
@@ -46,7 +46,7 @@
     <template x-for="item in getFloraDisplay()" :key="item.id">
       <div class="flex items-center border-b border-gray-100 cursor-pointer hover:bg-gray-50" @click="viewSpecies(item)" style="height:100px;">
         <div class="w-[100px] h-[100px] flex-shrink-0 bg-gray-200 overflow-hidden">
-          <img :src="getImageSrc(item.imageRef)" class="w-full h-full object-cover" loading="lazy" @error="$event.target.style.display='none'">
+          <img :src="'assets/thumbs/' + item.id + '.jpg'" class="w-full h-full object-cover" loading="lazy" @error="if (!$el.dataset.tried) { $el.dataset.tried='1'; $el.src=getImageSrc(item.imageRef) } else { $el.hidden=true }" >
         </div>
         <div class="flex-1 px-3 py-2 overflow-hidden">
           <p class="text-base font-medium text-gray-700 truncate" x-text="item.name"></p>

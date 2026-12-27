@@ -1,0 +1,34 @@
+<section class="walks" x-data="{ area: 'All', covers: {'trail-01':'route-10','trail-02':'route-08','trail-03':'route-01'} }">
+  <p class="eyebrow">Hwa Chong Institution</p>
+  <h2>Explore campus</h2>
+  <div class="areas">
+    <template x-for="option in ['All','High School','College']">
+      <button @click="area=option" :aria-pressed="area===option" x-text="option"></button>
+    </template>
+  </div>
+  <div class="walk-grid">
+    <template x-for="(trail,id) in $store.app.data.map" :key="id">
+      <article x-show="area==='All' || trail.name.includes('('+area+')')" x-data="{ stops: Object.keys(trail.route) }">
+        <a class="cover" :href="'#map/overview/'+id+'/'+stops[0]">
+          <img :src="trail.route[covers[id] || stops[0]].campusView?.src || trail.route[covers[id] || stops[0]].imageRef"
+               @error.once="$el.src=trail.route[covers[id] || stops[0]].imageRef" alt="">
+          <span class="zone" x-text="trail.name.split('(')[1].replace(')','')"></span>
+        </a>
+        <div class="summary">
+          <h3 x-text="trail.name.split(' (')[0]"></h3>
+          <p x-text="stops.length+' stops · Starts at '+trail.route[stops[0]].title"></p>
+          <div class="choices">
+            <a class="action" :href="'#map/overview/'+id+'/'+stops[0]">Start trail <span class="material-icons">arrow_forward</span></a>
+            <button class="map-link" @click="$store.app.focusTrail(id)"><span class="material-icons">map</span> Map</button>
+          </div>
+          <details>
+            <summary>View stops</summary>
+            <template x-for="(key,i) in stops" :key="key">
+              <a :href="'#map/overview/'+id+'/'+key"><b x-text="i+1"></b><span x-text="trail.route[key].title"></span></a>
+            </template>
+          </details>
+        </div>
+      </article>
+    </template>
+  </div>
+</section>

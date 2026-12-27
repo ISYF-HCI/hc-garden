@@ -32,11 +32,16 @@ document.addEventListener('alpine:init', () => {
         center: [1.326212, 103.805252],
         zoom: 16,
         minZoom: 15,
-        maxZoom: 20
+        maxZoom: 19,
+        zoomSnap: 0.5
       });
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Retina mode requests one zoom above the display zoom. OSM ends at z19.
+        detectRetina: true,
+        maxNativeZoom: L.Browser.retina ? 18 : 19,
+        maxZoom: 20,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(this._map);
 
       L.imageOverlay('assets/maps/map_all.png', [[1.328214, 103.800920], [1.324215, 103.807922]]).addTo(this._map);
@@ -73,9 +78,9 @@ document.addEventListener('alpine:init', () => {
           let marker = L.marker([latitude, longitude], {
             icon: L.divIcon({
               className: 'trail-marker',
-              html: `<div style="background:${trail.color};width:12px;height:12px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.3);"></div>`,
-              iconSize: [16, 16],
-              iconAnchor: [8, 8]
+              html: `<div style="background:${trail.color};color:white;font:bold 12px/21px sans-serif;text-align:center;width:25px;height:25px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.3);">${trail.markers.length + 1}</div>`,
+              iconSize: [25, 25],
+              iconAnchor: [12, 12]
             })
           }).addTo(this._map);
 
@@ -184,6 +189,9 @@ document.addEventListener('alpine:init', () => {
       legendEl.querySelectorAll('[data-trail-id]').forEach(el => {
         el.addEventListener('click', () => {
           let trailId = el.dataset.trailId;
+          const app = Alpine.store('app');
+          app.filterSettings = { ...app.filterSettings, trail: trailId, type: {flora:true, fauna:false} };
+          window.dispatchEvent(new CustomEvent('filter-changed', { detail: app.filterSettings }));
           let trail = mapData[trailId];
           if (trail && trail.markers && trail.markers.length > 0) {
             let bounds = trail.markers
@@ -192,7 +200,7 @@ document.addEventListener('alpine:init', () => {
               .map(m => m.getLatLng());
             if (bounds.length > 0) {
               this._map.invalidateSize();
-              this._map.fitBounds(L.latLngBounds(bounds), { padding: [50, 50] });
+              this._map.fitBounds(L.latLngBounds(bounds), { paddingTopLeft: [32, 36], paddingBottomRight: [32, 36 + legendEl.offsetHeight] });
             }
           }
         });

@@ -1,2 +1,6 @@
 assets/images/
 .DS_Store
+node_modules/
+dist/
+/android/
+/ios/

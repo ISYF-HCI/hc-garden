@@ -9,6 +9,8 @@
             <img :src="blurImages[imageIndex]" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110" aria-hidden="true">
             <img :src="images[imageIndex]" :alt="name" class="relative w-full h-full object-contain" loading="lazy" @error="$event.target.style.display='none'">
           </div>
+          <p x-show="details.photoCredits?.[imageIndex]" x-text="details.photoCredits?.[imageIndex]"
+             class="px-5 py-2 text-xs text-gray-600"></p>
           <template x-if="images.length > 1">
             <div class="flex justify-center gap-1.5 py-2">
               <template x-for="(_, i) in images" :key="i">
@@ -25,6 +27,10 @@
       <h2 class="text-2xl font-medium text-gray-700 mt-2" x-text="name"></h2>
       <p class="text-sm text-gray-600 mt-1" x-html="formattedSciName"></p>
       <p class="text-base text-gray-600 font-light mt-4 text-justify whitespace-pre-line" x-text="description"></p>
+      <template x-if="details.source">
+        <a :href="details.source" target="_blank" rel="noopener noreferrer"
+           class="inline-block mt-3 text-sm font-semibold text-blue-700 underline">Species reference</a>
+      </template>
 
       <!-- Locations -->
       <template x-if="locationList.length > 0">

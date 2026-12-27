@@ -62,7 +62,9 @@ function parseRoute(hash) {
     }
     return { screen: 'map' };
   }
+  if (parts[0] === 'trails') return { screen: 'trails' };
   if (parts[0] === 'catalog') return { screen: 'catalog' };
+  if (parts[0] === 'campus') return { screen: 'campus' };
   if (parts[0] === 'species' && parts[1]) return { screen: 'species', id: parts[1] };
   if (parts[0] === 'history') return { screen: 'history' };
   if (parts[0] === 'info') return { screen: 'info' };
@@ -70,9 +72,11 @@ function parseRoute(hash) {
 }
 
 const HEADER_TITLES = {
+  'trails': 'HC Garden',
   'map': 'Map',
   'overview': '',
   'catalog': 'Catalog',
+  'campus': 'Campus',
   'species': '',
   'history': 'Historical Photos',
   'info': 'Info'

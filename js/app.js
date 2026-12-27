@@ -14,7 +14,7 @@ document.addEventListener('alpine:init', () => {
 
     async init() {
       const templateNames = [
-        'map', 'overview', 'catalog', 'species', 'history', 'info'
+        'trails', 'map', 'overview', 'catalog', 'campus', 'species', 'history', 'info'
       ];
 
       const [dataRes, ...tplResults] = await Promise.allSettled([
@@ -42,6 +42,12 @@ document.addEventListener('alpine:init', () => {
         this.error = 'Failed to load data. Please refresh.';
         this.loading = false;
         return;
+      }
+
+      for (const [id, trail] of Object.entries(this.data.map)) {
+        for (const [key, stop] of Object.entries(trail.route)) {
+          stop.imageRef = 'assets/stops/' + id + '_' + key + '.jpg';
+        }
       }
 
       tplResults.forEach(function(result, i) {
@@ -82,12 +88,11 @@ document.addEventListener('alpine:init', () => {
     },
 
     _handleHash() {
-      const hash = window.location.hash || '#map';
+      const hash = window.location.hash || '#trails';
       const parsed = parseRoute(hash);
       this.currentRoute = parsed.screen;
-      setTimeout(() => {
-        document.querySelector('main').scrollTop = 0;
-      }, 0);
+      const routeContainer = document.getElementById('route-' + parsed.screen);
+      if (routeContainer) routeContainer.scrollTop = 0;
       this.showFilter = (parsed.screen === 'map' || parsed.screen === 'catalog');
       this._setMapVisible(parsed.screen === 'map' || parsed.screen === 'overview');
       if (parsed.screen === 'overview') {
@@ -103,6 +108,13 @@ document.addEventListener('alpine:init', () => {
       } else {
         this.headerTitle = HEADER_TITLES[parsed.screen] || parsed.screen;
       }
+    },
+
+    focusTrail(id) {
+      this.navigate('map', '#map');
+      requestAnimationFrame(() => {
+        document.querySelector('#map-legend [data-trail-id="' + id + '"]')?.click();
+      });
     },
 
     navigate(screen, hash) {
@@ -134,6 +146,11 @@ document.addEventListener('alpine:init', () => {
       if (trail && trail.route && trail.route[routeId]) {
         let route = trail.route[routeId];
         this._routeParams = {
+          trailId, routeId,
+          campusView: route.campusView,
+          photoReview: route.campusView || ['trail-02/route-02', 'trail-03/route-15'].includes(trailId + '/' + routeId),
+          keys: Object.keys(trail.route),
+          index: Object.keys(trail.route).indexOf(routeId),
           title: route.title,
           url: route.imageRef,
           points: (route.points || []).map(p => ({

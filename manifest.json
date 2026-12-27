@@ -4,8 +4,8 @@
   "description": "Explore the rich biodiversity of Hwa Chong Institution's garden campus.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#F8F7F0",
+  "theme_color": "#F8F7F0",
   "orientation": "any",
   "icons": [
     {
