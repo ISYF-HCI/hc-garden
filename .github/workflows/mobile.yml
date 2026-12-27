@@ -19,7 +19,7 @@ concurrency:
 jobs:
   mobile:
     if: github.ref == 'refs/heads/main' && inputs.target != 'public-link'
-    runs-on: ${{ inputs.target == 'android' && 'ubuntu-latest' || 'macos-latest' }}
+    runs-on: ${{ inputs.target == 'android' && 'ubuntu-latest' || inputs.target == 'testflight' && 'macos-26-intel' || 'macos-latest' }}
     timeout-minutes: 35
     defaults:
       run:
