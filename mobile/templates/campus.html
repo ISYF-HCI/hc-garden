@@ -1,13 +1,28 @@
 <section x-data class="mx-auto max-w-2xl p-5 space-y-5" aria-label="Campus landmarks">
-  <div>
+  <div x-data="{ expanded:false, selected:null, get photos(){return $store.app.data?.gardenPhotos || []} }">
     <p class="eyebrow">10 December 2026</p>
     <h2 class="text-2xl font-bold mt-1">In the garden</h2>
     <div class="campus-photos">
-      <figure><img loading="lazy" src="assets/campus/garden-3.jpg" alt="Ferns along a campus balcony"><figcaption>Balcony garden</figcaption></figure>
-      <figure><img loading="lazy" src="assets/campus/garden-12.jpg" alt="Yellow flowers beside a lawn"><figcaption>Across the lawn</figcaption></figure>
-      <figure><img loading="lazy" src="assets/campus/garden-19.jpg" alt="Purple flowers and ferns climbing a trunk"><figcaption>Under the canopy</figcaption></figure>
-      <figure><img loading="lazy" src="assets/campus/garden-20.jpg" alt="Branches hanging over a garden path"><figcaption>Garden path</figcaption></figure>
+      <template x-for="photo in expanded ? photos : photos.slice(0,4)" :key="photo.id">
+        <button class="text-left" @click="selected=photo" aria-haspopup="dialog">
+          <figure>
+            <img loading="lazy" :src="'assets/campus/grid/'+photo.id+'.jpg'" alt="">
+            <figcaption x-text="photo.title"></figcaption>
+          </figure>
+        </button>
+      </template>
     </div>
+    <button class="action mt-4" :aria-expanded="expanded" @click="expanded=!expanded"
+      x-text="expanded ? 'Show fewer photos' : 'See all '+photos.length+' photos'"></button>
+    <template x-if="selected">
+      <dialog class="garden-view" x-init="$nextTick(()=>$el.showModal())" @close="selected=null" aria-labelledby="garden-caption">
+        <div class="flex items-center justify-between">
+          <h3 id="garden-caption" class="font-bold" x-text="selected.title"></h3>
+          <button class="p-3 font-bold" @click="$el.closest('dialog').close()">Close</button>
+        </div>
+        <img :src="'assets/campus/garden-'+selected.id+'.jpg'" :alt="selected.title">
+      </dialog>
+    </template>
   </div>
   <a href="#history" class="action">Historical photos <span class="material-icons">arrow_forward</span></a>
   <template x-for="(place, id) in $store.app.data.campus || {}" :key="id">

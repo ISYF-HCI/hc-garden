@@ -6,16 +6,20 @@ on:
         description: Build destination
         required: true
         type: choice
-        options: [android, ios-check, testflight]
+        options: [android, ios-check, testflight, public-link]
+      build:
+        description: Approved build number (public-link only)
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
-  group: hc-garden-mobile
+  group: hc-garden-mobile-${{ inputs.target }}
   cancel-in-progress: false
 jobs:
   mobile:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.target == 'android' && 'ubuntu-latest' || 'macos-26' }}
+    if: github.ref == 'refs/heads/main' && inputs.target != 'public-link'
+    runs-on: ${{ inputs.target == 'android' && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 35
     defaults:
       run:
@@ -51,11 +55,6 @@ jobs:
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-      - name: Restore private gallery for internal testing
-        if: inputs.target == 'testflight'
-        env:
-          GARDEN_PHOTO_KEY: ${{ secrets.GARDEN_PHOTO_KEY }}
-        run: node scripts/mobile/restore.mjs
       - name: Prepare Xcode project
         if: inputs.target != 'android'
         run: |
@@ -72,3 +71,20 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: bash scripts/mobile/testflight.sh
+  public-link:
+    if: github.ref == 'refs/heads/main' && inputs.target == 'public-link'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable the public link for an approved external beta
+        env:
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUILD_NUMBER: ${{ inputs.build }}
+        run: node mobile/scripts/mobile/link.mjs

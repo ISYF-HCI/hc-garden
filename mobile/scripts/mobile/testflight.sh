@@ -26,7 +26,6 @@ cat > "$tmp/ExportOptions.plist" <<PLIST
 <key>destination</key><string>upload</string>
 <key>teamID</key><string>$team</string>
 <key>signingStyle</key><string>automatic</string>
-<key>testFlightInternalTestingOnly</key><true/>
 <key>manageAppVersionAndBuildNumber</key><false/>
 </dict></plist>
 PLIST

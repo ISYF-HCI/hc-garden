@@ -313,7 +313,9 @@
         }
       ],
       "description": "This small and slender dove, also known as peaceful dove, is one of the most common dove species in Singapore. The narrow black lines on its pale-gray plumage gives the bird a zebra-like appearance, hence the name 'zebra dove'. Unfortunately, its high, far-carrying ka-do-do-do-do calls have attracted poachers who supply the bird trade.",
-      "imageRef": ["https://i.imgur.com/MetRh3a.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/MetRh3a.jpg"
+      ],
       "latitude": 1.324932,
       "locations": "trail-03/route-14",
       "longitude": 103.807384,
@@ -562,7 +564,9 @@
     },
     "flora-001": {
       "description": "Located along the Scholastic Renaissance Centre, the Pomelo tree, like most of the species in the citrus family, has fragrant white blossoms. It is, in fact, the largest of all citrus fruits.\nIn the past, there used to be 2 Pomelos planted in the SRC compound, and 3 more grown in High School. However, due to difficulties in cultivating the Pomelo, this has become the only one left within the school campus today. Nonetheless, viable fruits can still be produced as the flowers of most citrus trees are self-pollinating.",
-      "imageRef": ["https://i.imgur.com/s7iHyqx.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/s7iHyqx.jpg"
+      ],
       "locations": "trail-02/route-02,trail-03/route-11",
       "name": "Pomelo",
       "sciName": "Citrus maxima",
@@ -606,6 +610,8 @@
     "flora-005": {
       "description": "All of the Yellow Bells in the school are donated by alumnus Mr Mak Chin On. Many of these were grown in clusters all over the JC side in 2005, for the purpose of having more flowering trees to beautify our school landscape.\nYellow Bells are used for ornamental purposes due to their distinctive bright golden corollas that resemble miniature trumpets, or jingle bells on a Christmas tree. They also have pods containing layers of papery, winged seeds which disperse by wind.\nConsidered to be a ruderal species, these plants can often grow on rocky land. With countless flowers blooming on each tree at the same time, they certainly brighten the scenery and lightens the mood of students walking past them!",
       "imageRef": [
+        "assets/campus/garden-11.jpg",
+        "assets/campus/garden-12.jpg",
         "https://i.imgur.com/fxn6JSf.jpg",
         "https://i.imgur.com/A3sv7ZQ.jpg",
         "https://i.imgur.com/Hiu9C1O.jpg"
@@ -613,7 +619,11 @@
       "locations": "trail-01/route-07,trail-01/route-09,trail-02/route-03,trail-02/route-04,trail-02/route-07",
       "name": "Yellow Bells",
       "sciName": "Tecoma stans",
-      "smallImage": "https://i.imgur.com/wF8gAft.png"
+      "smallImage": "https://i.imgur.com/wF8gAft.png",
+      "photoCredits": [
+        "Hwa Chong Institution · 10 December 2026",
+        "Hwa Chong Institution · 10 December 2026"
+      ]
     },
     "flora-006": {
       "description": "The smooth, milky white petals of flowers have twisted tips that are arranged in a stellate blossom, just like a spinning pinwheel. Many of these flowers will be found strewn on the lawn under the tree after heavy rain - they must have twirled and danced all the way in their descent to the ground!",
@@ -630,6 +640,7 @@
     "flora-007": {
       "description": "The Ixora blooms with stunning clusters of red, yellow, pink or orange flowers.\nThe Ixora is a common flower in Singapore. Some of us are aware that one could pluck out its corolla tube, and enjoy a sweet shot of  nectar from the other end!\nWhen in full bloom, the neatly trimmed bushes line Tan Kah Kee Drive with a thick ribbon of crimson blossoms. What a sight to behold! Kudos to our skillful gardeners who help to maintain these beautiful bushes all year long.",
       "imageRef": [
+        "assets/campus/garden-7.jpg",
         "https://i.imgur.com/TQ39dt4.jpg",
         "https://i.imgur.com/cN3KYxI.jpg",
         "https://i.imgur.com/leHh4Xa.jpg",
@@ -640,11 +651,16 @@
       "locations": "trail-01/route-04,trail-02/route-03,trail-02/route-04,trail-02/route-05,trail-02/route-07,trail-02/route-08,trail-03/route-01,trail-03/route-04,trail-03/route-06,trail-03/route-07",
       "name": "Ixora",
       "sciName": "Ixora",
-      "smallImage": "https://i.imgur.com/1EynPL4.png"
+      "smallImage": "https://i.imgur.com/1EynPL4.png",
+      "photoCredits": [
+        "Hwa Chong Institution · 10 December 2026"
+      ]
     },
     "flora-008": {
       "description": "One of the most widely used decorative plant from the ginger family, the Red Button Ginger grabs attention with its exotic, torpedo-shaped, scarlet crowning glory that rises above a sea of lush green foliage - but do not mistake it for its flower! When it blooms, smaller, yellow-orange flowers are seen emerging from the top of these red cones.",
-      "imageRef": ["https://i.imgur.com/q0uD2rK.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/q0uD2rK.jpg"
+      ],
       "locations": "trail-02/route-03",
       "name": "Red Button Ginger",
       "sciName": "Costus woodsonii maas",
@@ -764,7 +780,9 @@
     },
     "flora-018": {
       "description": "Teak wood is particularly valued for its durability and water resistance. Its natural oils make it termite resistant in exposed locations. These high quality timber behind the high school labs were kindly donated by our alumni.\nUnfortunately, its papery leaves that can be a few times larger than an adult human's palm, may be infested with mealybugs. At one point, due to its proximity to the fenced garden behind the science labs, the mealybugs affected the growth of hybridised orchids. Consequently, the tree was later moved  to the periphery of the building.",
-      "imageRef": ["https://i.imgur.com/POLWGHr.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/POLWGHr.jpg"
+      ],
       "locations": "trail-02/route-10,trail-02/route-11",
       "name": "Teak Tree",
       "sciName": "Tectona grandis",
@@ -849,7 +867,9 @@
     },
     "flora-025": {
       "description": "Indian Coral Tree is a showy tree with brilliant red blossoms. It has many stout branches that are armed with black tiger's claw spines (prickles). Like the butterfly pea and hibiscus, the flower of Indian coral tree is used for dissection in biology lessons on plant reproduction. Perhaps, you may be amazed to know that the Indian coral tree in Fabaceae (Legumes, Pea) family, the same as the butterfly pea. Thus, the red blossoms which may look structurally distinct from the butterfly pea does actually result in a peapod when fertilised!",
-      "imageRef": ["https://i.imgur.com/tMtq8mQ.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/tMtq8mQ.jpg"
+      ],
       "locations": "trail-02/route-01",
       "name": "Indian Coral Tree",
       "sciName": "Erythrina variegata",
@@ -924,7 +944,9 @@
     },
     "flora-032": {
       "description": "The fast growing African Mahogany has a tall and firm trunk where lustrous leaves spread out evenly at its top. You may observe that unlike rain trees, they do not have epiphytic ferns growing on them. A row of these majestic trees lining the Tan Kah Kee Drive was planted in 1997. Apart from being well-known for providing beautiful lumber, the African Mahogany also provide cooling shade for pedestrians. It certainly makes walking up the hill every morning a lot easier!",
-      "imageRef": ["https://i.imgur.com/RjfJOMT.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/RjfJOMT.jpg"
+      ],
       "locations": "trail-01/route-08,trail-02/route-11,trail-03/route-03,trail-03/route-07",
       "name": "African Mahogany",
       "sciName": "Khaya nyasica",
@@ -967,7 +989,9 @@
     },
     "flora-036": {
       "description": "A clumping palm with pinnate fronds (feather-shaped divided leaf) just like the lipstick palm, MacArthur palm might confuse onlookers at their first glance. While the stems of these palms are not red, they do bear small, red fruits that many birds feed on. It is a common sight to see the ground under its foliage strewn with its bright red fruits.",
-      "imageRef": ["https://i.imgur.com/UWoTlGy.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/UWoTlGy.jpg"
+      ],
       "locations": "trail-03/route-03,trail-03/route-15,trail-03/route-18",
       "name": "MacArthur Palm",
       "sciName": "Ptychosperma macarthurii",
@@ -1137,7 +1161,9 @@
     },
     "flora-050": {
       "description": "This ornamental plant is extremely unique, featuring a wide margin of green around a white leaf, and stunning magenta flowers. The plant is not native to Singapore, but is well regarded amongst decorators. Its common name is derived from the fact that people sometimes can see caricatures of human faces in the leaves! It has been studied for its anti-inflammation and analgesic properties.",
-      "imageRef": ["https://i.imgur.com/kDH2HW4.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/kDH2HW4.jpg"
+      ],
       "locations": "trail-03/route-09",
       "name": "Caricature Plant",
       "sciName": "Graptophyllum pictum",
@@ -1168,7 +1194,9 @@
     },
     "flora-053": {
       "description": "Kopsia fruiticosa has glossy, leathery leaves with slightly sunken veins that create a quilt-like texture. Its young stems are covered in tiny, soft hairs.\nA versatile ornamental shrub, Kopsia fruiticosa grows well rain or shine, whether under the bright full sun or in shade, whether in dry or wet soil. This reflects its resilience and great adaptability to the environment, which important values for our students.",
-      "imageRef": ["https://i.imgur.com/2JoPQts.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/2JoPQts.jpg"
+      ],
       "locations": "trail-03/route-10",
       "name": "Pink Kopsia",
       "sciName": "Kopsia fruticosa",
@@ -1188,7 +1216,9 @@
     },
     "flora-055": {
       "description": "Lemongrass is definitely a familiar plant to Singapore. It is widely used as a herb in Southeast Asian cooking, and is used in soups and curries. As an essential oil, lemongrass is antifungal, antibacterial and can act as a mosquito repellant. Consequently, it can be used as a traditional treatment for fungal infections.",
-      "imageRef": ["https://i.imgur.com/3gk1SMn.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/3gk1SMn.jpg"
+      ],
       "locations": "trail-03/route-10,trail-03/route-11",
       "name": "Lemongrass",
       "sciName": "Cymbopogon",
@@ -1196,7 +1226,9 @@
     },
     "flora-056": {
       "description": "Like other mints, the Mexican Mint has variegated leaves and a four-angled (square) stem. Its fleshy leaves can leave a distinctive lemony smell on your hands after you touch them. They can be also be used to flavour food. The plant has been investigated for its anti-cancer and anti-inflammation properties.",
-      "imageRef": ["https://i.imgur.com/4IokX1I.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/4IokX1I.jpg"
+      ],
       "locations": "trail-03/route-10",
       "name": "Mexican Mint",
       "sciName": "Plectranthus amboinicus",
@@ -1204,7 +1236,9 @@
     },
     "flora-057": {
       "description": "These short, stubby plants actually do resemble their fruits in some ways: from their long, sharp leaves, to the prickly body of the plant. \nIn fact, Pineapple plant can reproduce when you place the top of the pineapple fruit into the ground. After growing, the jewels then form at the top of the plant.\nEach fruit is derived from up to 200 flowers! The fruit of a pineapple is arranged in 2 interlocking helices, 8 in one direction, 13 in the other, each being a Fibonacci number.\nPerhaps you may not like pineapples because they contain the enzyme bromelain, which break down proteins and essentially attack your tongue, making it feel like its cutting your mouth. This is similar to Kiwi fruit although it contains a different enzyme.",
-      "imageRef": ["https://i.imgur.com/GlsIzxA.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/GlsIzxA.jpg"
+      ],
       "locations": "trail-03/route-11",
       "name": "Pineapple",
       "sciName": "Ananas comosus",
@@ -1212,7 +1246,9 @@
     },
     "flora-058": {
       "description": "The Chiku Tree in our school's butterfly garden is still in its infancy - when fully grown it is capable of being over 9m tall. Nonetheless, edible fruits can still be found growing on it. The fruit, which is a large berry, can be eaten raw. Inside, its flesh ranges from a pale yellow to an earthy brown colour. The unripe fruit is hard to the touch and contains high amounts of saponin, which dries out the mouth. When fully ripe however, the flesh is soft and exceptionally sweet, with the flavour of pears, cinnamon and brown sugar combined. Commercially, the latex from the tree is used to make chewing gum.",
-      "imageRef": ["https://i.imgur.com/1yDBxhb.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/1yDBxhb.jpg"
+      ],
       "locations": "trail-03/route-11",
       "name": "Chiku",
       "sciName": "Manilkara zapota",
@@ -1220,7 +1256,9 @@
     },
     "flora-059": {
       "description": "The modern banana is a curious plant for it boasts no seeds and is a triploid (having 3 sets of chromosomes, which is possible for plants but has not been found in animals. However, this makes it infertile, unable to reproduce sexually). It is very unlike its natural predecessors which has small fruits full of seeds. To reproduce, these artificially selected banana reproduce asexuallly through vegetative propagation. They produces suckers, lateral shoots that develop from the adult plant. Consequently, every variety found internationally are clones. This, unfortunately, makes them extremely vulnerable to diseases which can quickly wipe out whole plantations.",
-      "imageRef": ["https://i.imgur.com/JduQSHU.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/JduQSHU.jpg"
+      ],
       "locations": "trail-03/route-11",
       "name": "Banana",
       "sciName": "Musa sp.",
@@ -1228,7 +1266,9 @@
     },
     "flora-060": {
       "description": "Found in the family of asparagus, the Red Dracaena is given a befitting variety name, ‘Firebrand’ - Dracaena literally means a female dragon. This plant is common all over Singapore and is appreciated for adding an outstanding  vibrant dark hue to our predominantly green foliage. Some have attempted to grow this terrestrial plant in terrariums but this often ends disastrously as the plant is not well adapted to moist soil.",
-      "imageRef": ["https://i.imgur.com/qEmq7iV.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/qEmq7iV.jpg"
+      ],
       "locations": "trail-01/route-03,trail-03/route-11,trail-03/route-17",
       "name": "Red Dracaena",
       "sciName": "Cordyline fruticosa 'Firebrand'",
@@ -1236,7 +1276,9 @@
     },
     "flora-061": {
       "description": "Easily cultivated, the sweet potato used to be the staple food in Singapore during wartime, when water was scarce and rice was difficult to grow or import.\nIts leaves are heart-shaped, and are often variegated with dark purple patches.\nBut do not be misled by its common name as Sweet Potato is more closely related to Morning Glory (which is in the same family) than the common 'white' potato.",
-      "imageRef": ["https://i.imgur.com/Bi4HMva.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/Bi4HMva.jpg"
+      ],
       "locations": "trail-03/route-12",
       "name": "Sweet Potato",
       "sciName": "Ipomoea Batatas",
@@ -1290,7 +1332,9 @@
     },
     "flora-066": {
       "description": "White mulberry is a fast-growing, deciduous tree with alternate, toothy leaves.\nIt is the primary species on which silkworms are bred to produce silk. Its juicy purplish berries are also edible too! The leaves have wide-ranging medicinal effects and are used to treat diabetes, amongst other diseases.",
-      "imageRef": ["https://i.imgur.com/3XROFgs.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/3XROFgs.jpg"
+      ],
       "locations": "trail-03/route-12",
       "name": "White Mulberry",
       "sciName": "Morus alba",
@@ -1298,7 +1342,9 @@
     },
     "flora-067": {
       "description": "Look at the photo! There is a large soursop fruit growing here! While the soursop is native to the Caribbean and Central America, it was brought into Southeast Asia during the colonial era. The white flesh inside can be eaten directly, though it is common to see it processed into canned drinks or candies.\nThe raw fruits taste like a combination of strawberry and pineapple, with sour citrus flavour and creamy texture.\nIt has also been a target of recent research efforts - its leaves are found to have anti-inflammation and anticancer properties.",
-      "imageRef": ["https://i.imgur.com/D8SoeJ7.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/D8SoeJ7.jpg"
+      ],
       "locations": "trail-03/route-13",
       "name": "Soursop",
       "sciName": "Annona muricata",
@@ -1319,7 +1365,9 @@
     },
     "flora-069": {
       "description": "Do not be misled for the young fruits look uncannily similar to lime. Guavas are a common fruit in Singapore, often enjoyed with plum sugar on the side, which enhances its sweet flavor. The guavas on the trees in the school are often found wrapped in plastic, perhaps to keep potential pests and ants from damaging the fruit. Seems like somebody is preparing to grab some to eat.",
-      "imageRef": ["https://i.imgur.com/KFPdGAX.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/KFPdGAX.jpg"
+      ],
       "locations": "trail-03/route-13",
       "name": "Guava",
       "sciName": "Psidium guajava",
@@ -1327,7 +1375,9 @@
     },
     "flora-070": {
       "description": "Although known as the century plant, Agave americana only has a lifespan of a few decades. ‘Agave’ literally means ‘admirable’, which refers to its majestic orange flower spikes.\nUnfortunately, as a monocarpic species, this plant is approaching the end of its lifespan if you ever see it bloom. Indeed it refuses mundanity and puts on a showstopper that marks its passage at the very end.\n(Warning! Contact with its sap and spikes may cause skin irritation! But with proper processing, it can be used as medicine.)",
-      "imageRef": ["https://i.imgur.com/ZYdvVXu.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/ZYdvVXu.jpg"
+      ],
       "locations": "trail-03/route-14",
       "name": "Century Plant",
       "sciName": "Agave americana",
@@ -1335,7 +1385,9 @@
     },
     "flora-071": {
       "description": "Well known for its healing properties across cultures, Aloes are hardy succulents native to arid environments. The Egyptians called it the 'Plant of Immortality' because it can live and even bloom without soil.\nIts sap can be used to treat burns, wounds and constipation, among many uses. Its ability to work its magic is attributed to the synergistic effects of over 160 different compounds, reminding us the power of teamwork.",
-      "imageRef": ["https://i.imgur.com/hXYas7u.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/hXYas7u.jpg"
+      ],
       "locations": "trail-03/route-14",
       "name": "Aloe",
       "sciName": "Aloe sp.",
@@ -1343,7 +1395,9 @@
     },
     "flora-072": {
       "description": "The long narrow leaves of ponytail 'palm' flow up from the 'elephant foot' much like a plume of water from a fountain. It is well adapted to its arid native environment in Mexico, storing water in its swollen base just like a camel’s hump. A slow growing tree, the ponytail 'palm' in our school is considered young and therefore only consists of a single trunk without branches.",
-      "imageRef": ["https://i.imgur.com/egiAwwi.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/egiAwwi.jpg"
+      ],
       "locations": "trail-03/route-14",
       "name": "Ponytail Palm",
       "sciName": "Beaucarnea recurvata",
@@ -1373,7 +1427,9 @@
     },
     "flora-075": {
       "description": "The single large Longan Tree hugging the back of the Clock Tower was donated by our school alumni, Mr Tan Leong Teck. Many trees in Singapore are often valued for its utility in providing shade; however, it was hoped that the longan could provide sweet treats to squirrels, birds and insects in our school.\nLongans are native to Southeast Asia. The brown shells of the fruit hides the sweet and juicy flesh inside, which can be eaten fresh or canned in a sweet syrup. While it is of the same family as the rambutan and lychee and their fruits do taste similar, the 'shells' of these fruits look nothing alike.",
-      "imageRef": ["https://i.imgur.com/GA8WyF3.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/GA8WyF3.jpg"
+      ],
       "locations": "trail-03/route-15",
       "name": "Longan",
       "sciName": "Dimocarpus longan",
@@ -1403,7 +1459,9 @@
     },
     "flora-079": {
       "description": "Often known as Desert Rose, this succulent shrub is well-adapted to its native African desert environment with its caudex-shaped, swollen stem for water storage. This feature is responsible for its specific epithet  ‘obesum’. It also has fleshy roots where water is stored.\nIts luxurious, dark green foliage is adorned with showy blossoms of vibrant colours.  But be careful, for its sap is poisonous, and is often used as arrow and fish poison by indigenous hunters.",
-      "imageRef": ["https://i.imgur.com/bD1jLrn.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/bD1jLrn.jpg"
+      ],
       "locations": "trail-03/route-16",
       "name": "Desert Rose",
       "sciName": "Adenium obesum",
@@ -1433,7 +1491,9 @@
     },
     "flora-082": {
       "description": "Its genus name is derived from the hymen, meaning 'membrane', and kalos meaning 'beautiful'. It refers to the curious shape of the flowers, consisting of 6 narrow petals attached to a shallow cup that is formed from the fused stamens. However, its common name is a misnomer as Hymenocallis caribaea is not part of the Lily family but more closely related to daffodils. The flowers open in the evenings and emit a marvelous fragrance that is strong till dawn and this scent gradually decreases during the day.",
-      "imageRef": ["https://i.imgur.com/NhcuO9S.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/NhcuO9S.jpg"
+      ],
       "locations": "trail-01/route-01,trail-03/route-17",
       "name": "Spider Lily",
       "sciName": "Hymenocallis caribaea",
@@ -1487,7 +1547,9 @@
     },
     "flora-087": {
       "description": "A perfect contrast to the typical green landscape, Tradescantia spathacea has circular clusters (rosettes) of waxy lance-shaped leaves. Leaves are dark to metallic green above, with glossy purple underneath. Hidden by boat-shaped, purple bracts are its white flowers, hence the common name Moses-in-the-Cradle.\nA curious fact: A related species, Tradescantia ohiensis, has one of the few known tissues that can effectively show ambient radiation levels. The blue stamen hairs of this related species mutates and changes to pink when exposed to ionising radiation.",
-      "imageRef": ["https://i.imgur.com/hoDN75R.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/hoDN75R.jpg"
+      ],
       "locations": "trail-01/route-03",
       "name": "Moses-in-the-Cradle",
       "sciName": "Tradescantia spathacea",
@@ -1541,7 +1603,9 @@
     },
     "flora-093": {
       "description": "A Strangling Fig starts life in the canopy of its host tree. The young strangler fig sends several special root-like stems down to the soil, reach water and nutrients. Gradually its stems wrap around the host tree's trunk,  grow and fuse together until they more or less form a cylinder surrounding the trunk. Meanwhile, up in the tree, the young stranger is growing in a bushy fashion, eventually looking like a small tree growing atop the host tree. \nThis is a rare lowland rainforest species, whose figs ripen to an attractive yellow-orange hue, attracting many feeding birds. Here behind the parking lots, while the strangler fig deprives the tamalan tree of sunlight and nutrients, the gummy fig fruit falls onto and dirties the windshield of the cars parked underneath the tree - nature has cunning ways of finding everyone's weakest spot.",
-      "imageRef": ["https://i.imgur.com/6la3Q69.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/6la3Q69.jpg"
+      ],
       "locations": "trail-01/route-09",
       "name": "Strangling Fig",
       "sciName": "Ficus stricta",
@@ -1564,7 +1628,9 @@
     },
     "flora-095": {
       "description": "The dwarf umbrella tree is an evergreen shrub. Its leaves are palmately compound, which means leaflets radiate from a single point and are arranged like five fingers around the palm, forming a disc of leaflets quite unlike the usual geometry we see in leafy plants. The dark, glossy foliage of S. arboricola dress the building with a green facade that enhances it aesthetic appeal, and brings much-need respite from the heat.",
-      "imageRef": ["https://i.imgur.com/pioHOUI.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/pioHOUI.jpg"
+      ],
       "locations": "trail-01/route-10",
       "name": "Dwarf Umbrella Tree",
       "sciName": "Schefflera arboricola",
@@ -1572,7 +1638,9 @@
     },
     "flora-096": {
       "description": "The yellow-edged variety of Dracaena is planted as a decorative plant in our vertical garden. The genus Dracaena means a female dragon and could refer to the sap of the plant, which appears dark red when dried, hence fuelling the imagination for mythical creatures. 'Reflexa' means bent backwards, which refers to its elongated lanceolate leaves that are stacked and arranged radially around the stem.",
-      "imageRef": ["https://i.imgur.com/rDfEjLG.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/rDfEjLG.jpg"
+      ],
       "locations": "trail-01/route-10",
       "name": "Song of India",
       "sciName": "Dracaena reflexa 'Song of India'",
@@ -1580,7 +1648,9 @@
     },
     "flora-097": {
       "description": "Boasting elliptic foliages with striking streaks of suffused green and pinkish maroon that arch downward in a rosette shape, the spectacular Pink Starlite is definitely the star of our vertical garden. Their unique star-like shape that resembles a starfish and the fabulous stripy colors of their variegated foliage certainly brightens up the seemingly mundane vertical green space and adds an element of novelty to the common houseplants cultivated alongside it.",
-      "imageRef": ["https://i.imgur.com/emOfrUR.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/emOfrUR.jpg"
+      ],
       "locations": "trail-01/route-10",
       "name": "Pink Starlite",
       "sciName": "Cryptanthus Bivittatus",
@@ -1588,7 +1658,9 @@
     },
     "flora-098": {
       "description": "This woody perennial vine bears slightly elongated leaves with two to three sunken prominent veins that are distinctly parallel. Young flowers are yellow-- bright as a ray of sunshine--and mature into a light saffron with time. \nProtruding from the receptacle, the orange petals have visible, branching veins like the fibers of fine silk. The bright blossoms are clustered into a spherical shape which somehow reminds the writer of a curled up tabby cat - or 'a little ball of fur'.",
-      "imageRef": ["https://i.imgur.com/utGM6Hd.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/utGM6Hd.jpg"
+      ],
       "locations": "trail-01/route-10",
       "name": "Trailing Bauhinia",
       "sciName": "Phanera Kokiana",
@@ -1607,7 +1679,9 @@
     },
     "flora-100": {
       "description": "This plant belongs to a tribe of palm, the Trachycarpeae, identifiable by their simple, undivided foliage.\nTheir large (up to 6m in length), diamond shaped leaves have serrated edges and distinctive folds like that of the middle layer of corrugated paper. The singular palm leaves stand majestically and bolt upright along the bustling corridor inside our main gate.",
-      "imageRef": ["https://i.imgur.com/Hs0nUlN.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/Hs0nUlN.jpg"
+      ],
       "locations": "trail-01/route-12",
       "name": "Daun Payung",
       "sciName": "Johannesteijsmannia altifrons",
@@ -1626,7 +1700,9 @@
     },
     "flora-102": {
       "description": "The Breynia plant’s white and pink mottled leaves make it appear as if the plant has been snowed upon. It is an evergreen shrub, with pink and red stems growing in a zigzagged manner. It is native to Pacific islands, but acts as a nurturing host plant for the striking Common Grass Yellow butterfly in our butterfly garden.",
-      "imageRef": ["https://i.imgur.com/bxhetNi.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/bxhetNi.jpg"
+      ],
       "locations": "trail-01/route-06",
       "name": "Red-Leaf Breynia",
       "sciName": "Breynia nivosa 'Roseo-picta'",
@@ -1634,7 +1710,9 @@
     },
     "flora-103": {
       "description": "The Leea rubra is a food source for various butterfly sub-species, as well as some bird and bee species. Its red, white, or golden flowers cluster attractively together to encourage pollinators. The main variety in Hwa Chong bears predominantly red flowers.",
-      "imageRef": ["https://i.imgur.com/hmLg8R9.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/hmLg8R9.jpg"
+      ],
       "locations": "trail-01/route-06",
       "name": "Red Tree Shrub",
       "sciName": "​Leea rubra",
@@ -1675,7 +1753,9 @@
     },
     "flora-107": {
       "description": "The lime plant lives up to its typical name of bearing not just the the sour and sweet fruit, but also the beautiful lime butterfly. It serves as a host plant for the Papilio demoleus, and is a common plant of the Indo-Malayan region. Its leaf margins are lined with tiny rounded teeth.",
-      "imageRef": ["https://i.imgur.com/2QG2wWN.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/2QG2wWN.jpg"
+      ],
       "locations": "trail-01/route-06",
       "name": "Lime",
       "sciName": "Citrus x aurantiifolia",
@@ -1683,7 +1763,9 @@
     },
     "flora-108": {
       "description": "This choosy flower has attractive flowers that open to the sky. However, it only displays its magnificence during sunny days. On rainy days, the flowers hide underneath lustrous leaves. It is the host plant for spiny Tawny Coster caterpillar.​",
-      "imageRef": ["https://i.imgur.com/6EWYiUH.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/6EWYiUH.jpg"
+      ],
       "locations": "trail-01/route-06",
       "name": "Yellow Alder",
       "sciName": "Turnera ulmifolia",
@@ -1724,7 +1806,9 @@
     },
     "flora-112": {
       "description": "This small, bushy plant adds a tinge of colour and excitement to the otherwise dull corner of the college reception. Despite being relatively smaller (its maximum height is 0.6m), its layered foliage gives a level of complexity to the landscape, enhancing the pleasantness of the area. Its beautiful blue to purple flowers are often displayed as ornaments. It is an ideal nectaring plant for butterfly gardens.​",
-      "imageRef": ["https://i.imgur.com/KXEJ51P.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/KXEJ51P.jpg"
+      ],
       "locations": "trail-01/route-06",
       "name": "Elfin Herb",
       "sciName": "Cuphea hyssopifolia",
@@ -1732,7 +1816,9 @@
     },
     "flora-113": {
       "description": "Although these plants can be found littered around the landscape, their flowers are much rarer. These flowers only bloom when there is a temperature drop of around 5 °C. The flowers typically last only between 2 to 9 days, but while they are around, you can smell a subtle, sweet fragrance wafting around. From the side, the elegant flowers resemble pigeons, which is how the orchid acquired its name. These were once mistaken to be parasitic on their host trees, which led to the removal of many of them. However, we now know that they do not harm the host tree, and renewed efforts have been taken to restore many of them.",
-      "imageRef": ["https://i.imgur.com/GQ5rFG8.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/GQ5rFG8.jpg"
+      ],
       "locations": "",
       "name": "Pigeon Orchid",
       "sciName": "Dendrobium crumenatum",
@@ -1762,7 +1848,9 @@
     },
     "flora-116": {
       "description": "At full bloom, Arctic Snow is covered with small white flowers that look like snowflakes from a distance. While one may not be able to see real snowflakes in tropical Singapore, one can seek comfort in the beauty of Arctic Snow’s attractive flowers.\nThis juice from the bark of this slender and petite plant can be administered for mouth sores, and the leaves are used in treating several skin disorders, such as psoriasis.",
-      "imageRef": ["https://i.imgur.com/h2S6mcB.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/h2S6mcB.jpg"
+      ],
       "locations": "trail-03/route-08",
       "name": "White Angel",
       "sciName": "Wrightia antidysenterica",
@@ -1807,7 +1895,9 @@
     },
     "flora-121": {
       "description": "The Asian Hazel produces hazelnuts that many people savour. It is also grown for its leaves, for it is an abundant source of food for the many species of caterpillars around the garden. With these host plants capable of growing up to 7 m, the caterpillars will never go hungry!",
-      "imageRef": ["https://i.imgur.com/E41vfhi.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/E41vfhi.jpg"
+      ],
       "locations": "",
       "name": "Asian Hazel",
       "sciName": "Corylus heterophylla",
@@ -1815,7 +1905,9 @@
     },
     "flora-122": {
       "description": "Although in the podocarpus family — which has some very toxic members — Nageia Nagi (Nagi is the term for tree in Japanese) has edible young leaves and seed oil, which can be extracted from its marble size blue fruit. It is also a valuable timber tree but sadly, its native habitats are threatened.\nTo ensure we continue to enjoy the company of this magnificent and useful plant, we must protect our environment, and give back to it what it has provided us with — in line with our school value of gratitude.",
-      "imageRef": ["https://i.imgur.com/L1kw2Zr.jpg"],
+      "imageRef": [
+        "https://i.imgur.com/L1kw2Zr.jpg"
+      ],
       "locations": "",
       "name": "Asian Bayberry",
       "sciName": "Nageia nagi",
@@ -2036,7 +2128,12 @@
           "title": "College Block B"
         },
         "route-03": {
-          "campusView": {"src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQczO1vM0yG7M7vulR-L0ac3ehEntX3UXED_hAoPH5jFY9MWvKnwQg5EjBBVWy2WC6f1NTvlc_mpSMOZtpEGCNbDfofcGtnYKYNJJfpfuA2oVOr5J_O3HCwFF9FgJWSc2z01FWWwD0xoxDf0byDGV2vZPdtTh2FmK8YFy2LhqRSvzoLPTCt0gClhTgAgNKOw0pp80B_nOZLoAP5x9b8tPhQMgmP_FmAvyexCDk0NH-M=w1280", "alt": "Central Plaza facing the College entrance between two rows of palms", "source": "https://college-oh.hci.edu.sg/campus#h.pzuxl91qd1cp", "credit": "HCI College Open House"},
+          "campusView": {
+            "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQczO1vM0yG7M7vulR-L0ac3ehEntX3UXED_hAoPH5jFY9MWvKnwQg5EjBBVWy2WC6f1NTvlc_mpSMOZtpEGCNbDfofcGtnYKYNJJfpfuA2oVOr5J_O3HCwFF9FgJWSc2z01FWWwD0xoxDf0byDGV2vZPdtTh2FmK8YFy2LhqRSvzoLPTCt0gClhTgAgNKOw0pp80B_nOZLoAP5x9b8tPhQMgmP_FmAvyexCDk0NH-M=w1280",
+            "alt": "Central Plaza facing the College entrance between two rows of palms",
+            "source": "https://college-oh.hci.edu.sg/campus#h.pzuxl91qd1cp",
+            "credit": "HCI College Open House"
+          },
           "imageRef": "https://i.imgur.com/qMKrXq9.jpg",
           "latitude": 1.325477,
           "longitude": 103.806146,
@@ -2745,7 +2842,12 @@
           "title": "Kong Chian Administration Centre (I)"
         },
         "route-04": {
-          "campusView": {"src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc0ibeN27d7GRdAA-RHPok5GwrXnRQU1tTyquIm0zv-kTmJ8KoODuUYp7Zy-rdp2qWjQcE8yK-0Xf7iy9ycwa-rx7tcEhEhQEIBYlLjH7haxSPICGUjjHbdjmd7BliQ7AS94gzjPqG3SITXw0DqWXIZl08UjwrhodSt0x015wMCtUF4puhgUzw3qH-HaoGT8DUXcY54Y8d6yuf4xFiDMDrSscwjBiy-b15jFKBcJjM=w1280", "alt": "Statue and entrance steps at the Kong Chian Administration Centre", "source": "https://college-oh.hci.edu.sg/campus#h.fdkud3mdil5t", "credit": "HCI College Open House"},
+          "campusView": {
+            "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQc0ibeN27d7GRdAA-RHPok5GwrXnRQU1tTyquIm0zv-kTmJ8KoODuUYp7Zy-rdp2qWjQcE8yK-0Xf7iy9ycwa-rx7tcEhEhQEIBYlLjH7haxSPICGUjjHbdjmd7BliQ7AS94gzjPqG3SITXw0DqWXIZl08UjwrhodSt0x015wMCtUF4puhgUzw3qH-HaoGT8DUXcY54Y8d6yuf4xFiDMDrSscwjBiy-b15jFKBcJjM=w1280",
+            "alt": "Statue and entrance steps at the Kong Chian Administration Centre",
+            "source": "https://college-oh.hci.edu.sg/campus#h.fdkud3mdil5t",
+            "credit": "HCI College Open House"
+          },
           "imageRef": "https://i.imgur.com/uRamk2c.jpg",
           "latitude": 1.325904,
           "longitude": 103.804541,
@@ -3319,7 +3421,12 @@
       "name": "Kah Kee Trail (High School)",
       "route": {
         "route-01": {
-          "campusView": {"src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcQHzRi5AJgWAIBz7mOj9jCSL26jIkRVl_Qo7cH4XknkbaOmP9_ahmBiE2vgvjPlkVcbCX6QWAlhoyfY5JIvXS0XqTb50az4quKEvSRIl4TogiUAVTSs9lUbPODoSlhKdBVkgIrGfCLogCC0AE2XoRjlimzf1FXnYMGzPWRUSF6Ke1tata8Hu8amUZhorUWL0pxeIPxb0bRqEmeQT9WtNW_-xG3qp-MBY2DQl-M=w1280", "alt": "The white Clock Tower framed by branches and flowering shrubs", "source": "https://college-oh.hci.edu.sg/campus#h.pcueebe4smmk", "credit": "HCI College Open House"},
+          "campusView": {
+            "src": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcQHzRi5AJgWAIBz7mOj9jCSL26jIkRVl_Qo7cH4XknkbaOmP9_ahmBiE2vgvjPlkVcbCX6QWAlhoyfY5JIvXS0XqTb50az4quKEvSRIl4TogiUAVTSs9lUbPODoSlhKdBVkgIrGfCLogCC0AE2XoRjlimzf1FXnYMGzPWRUSF6Ke1tata8Hu8amUZhorUWL0pxeIPxb0bRqEmeQT9WtNW_-xG3qp-MBY2DQl-M=w1280",
+            "alt": "The white Clock Tower framed by branches and flowering shrubs",
+            "source": "https://college-oh.hci.edu.sg/campus#h.pcueebe4smmk",
+            "credit": "HCI College Open House"
+          },
           "imageRef": "https://i.imgur.com/f6QnVm7.jpg",
           "latitude": 1.326633,
           "longitude": 103.80367,
@@ -4347,5 +4454,95 @@
         }
       }
     }
-  }
+  },
+  "gardenPhotos": [
+    {
+      "id": 3,
+      "title": "Balcony garden"
+    },
+    {
+      "id": 22,
+      "title": "Along the path"
+    },
+    {
+      "id": 11,
+      "title": "Yellow Bells"
+    },
+    {
+      "id": 7,
+      "title": "Ixora by the walkway"
+    },
+    {
+      "id": 12,
+      "title": "Across the lawn"
+    },
+    {
+      "id": 10,
+      "title": "Yellow flower clusters"
+    },
+    {
+      "id": 19,
+      "title": "Under the canopy"
+    },
+    {
+      "id": 4,
+      "title": "Ribbon-like leaves"
+    },
+    {
+      "id": 17,
+      "title": "Violet blooms"
+    },
+    {
+      "id": 18,
+      "title": "A climbing vine"
+    },
+    {
+      "id": 23,
+      "title": "White petals"
+    },
+    {
+      "id": 24,
+      "title": "Flowers by the curb"
+    },
+    {
+      "id": 27,
+      "title": "A white spathe"
+    },
+    {
+      "id": 28,
+      "title": "In the grass"
+    },
+    {
+      "id": 15,
+      "title": "White blossoms"
+    },
+    {
+      "id": 16,
+      "title": "Potted shrub"
+    },
+    {
+      "id": 25,
+      "title": "Speckled leaves"
+    },
+    {
+      "id": 26,
+      "title": "Green and cream"
+    },
+    {
+      "id": 29,
+      "title": "Pink canopy"
+    },
+    {
+      "id": 30,
+      "title": "Pink bracts"
+    },
+    {
+      "id": 20,
+      "title": "Garden path"
+    },
+    {
+      "id": 21,
+      "title": "Hanging branches"
+    }
+  ]
 }
