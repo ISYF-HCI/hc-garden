@@ -14,10 +14,11 @@ openssl pkey -in "$key" -noout
 team=93RALVFQS6
 app=sg.edu.hci.hcgarden
 auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+# Archive without a development profile. Xcode signs for distribution at export.
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$tmp/App.xcarchive" \
-  "${auth[@]}" DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Automatic archive
-actual=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleIdentifier' "$tmp/App.xcarchive/Info.plist")
+  DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO archive
+actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$tmp/App.xcarchive/Products/Applications/App.app/Info.plist")
 [[ "$actual" == "$app" ]] || { echo 'Unexpected archive identifier'; exit 1; }
 cat > "$tmp/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
