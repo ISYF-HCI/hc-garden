@@ -7,6 +7,10 @@ on:
         required: true
         type: choice
         options: [android, ios-check, testflight, public-link]
+      separate_signing:
+        description: Use a job-only distribution key and wait for a dedicated HC Garden profile
+        type: boolean
+        default: false
       build:
         description: Approved build number (public-link only)
         type: string
@@ -64,13 +68,36 @@ jobs:
       - name: Compile without Apple credentials
         if: inputs.target == 'ios-check'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Prepare separate HC Garden certificate request
+        if: inputs.target == 'testflight' && inputs.separate_signing
+        run: |
+          umask 077
+          mkdir "$RUNNER_TEMP/garden-signing"
+          openssl req -new -newkey rsa:2048 -nodes -sha256 \
+            -subj "/CN=HC Garden TestFlight $GITHUB_RUN_NUMBER" \
+            -keyout "$RUNNER_TEMP/garden-signing/signing.pem" \
+            -out "$RUNNER_TEMP/Garden-$GITHUB_RUN_ID.certSigningRequest"
+          openssl req -in "$RUNNER_TEMP/Garden-$GITHUB_RUN_ID.certSigningRequest" -verify -noout
+          echo "Waiting for Apple profile: HC Garden TestFlight $GITHUB_RUN_NUMBER"
+      - name: Share only the public signing request
+        if: inputs.target == 'testflight' && inputs.separate_signing
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/Garden-${{ github.run_id }}.certSigningRequest
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
       - name: Sign and upload to App Store Connect
         if: inputs.target == 'testflight'
         env:
+          SEPARATE_SIGNING: ${{ inputs.separate_signing }}
           ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: bash scripts/mobile/testflight.sh
+      - name: Remove temporary signing files
+        if: always() && inputs.target == 'testflight' && inputs.separate_signing
+        run: rm -rf "$RUNNER_TEMP/garden-signing"
   public-link:
     if: github.ref == 'refs/heads/main' && inputs.target == 'public-link'
     runs-on: ubuntu-latest
