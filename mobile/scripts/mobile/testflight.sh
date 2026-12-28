@@ -34,9 +34,15 @@ if [[ "${SEPARATE_SIGNING:-false}" == true ]]; then
   jobkey="$RUNNER_TEMP/garden-signing/signing.pem"
   [[ -s "$jobkey" ]]
   profile="HC Garden TestFlight $GITHUB_RUN_NUMBER"
+  csr="$RUNNER_TEMP/HC-Garden-RUN-$GITHUB_RUN_NUMBER.certSigningRequest"
+  openssl req -in "$csr" -pubkey -noout | openssl pkey -pubin -outform DER > "$tmp/request.der"
+  openssl pkey -in "$jobkey" -pubout -outform DER > "$tmp/job.der"
+  cmp -s "$tmp/request.der" "$tmp/job.der" || { echo 'Job request verification failed'; exit 1; }
   # Read only this run's profile. Do not create, replace or revoke Apple resources.
   node --input-type=module - "$key" "$profile" "$tmp/garden.mobileprovision" <<'NODE'
 import {readFileSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {dirname} from 'node:path';
 import {sign} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 const [keyPath, name, dest] = process.argv.slice(2);
@@ -47,6 +53,8 @@ url.searchParams.set('filter[name]', name);
 url.searchParams.set('fields[profiles]', 'name,profileContent,profileType,profileState');
 console.log('Waiting for matching HC Garden App Store profile.');
 const until = Date.now() + 55 * 60000;
+const folder=dirname(dest);
+let reportedMismatch=false;
 while (true) {
   if (Date.now() > until) throw Error('Matching HC Garden profile did not arrive.');
   const iat = Math.floor(Date.now()/1000) - 15;
@@ -72,7 +80,16 @@ while (true) {
     if (p.profileType!=='IOS_APP_STORE' || p.profileState!=='ACTIVE' || !p.profileContent)
       throw Error('Incorrect or inactive App Store profile');
     writeFileSync(dest,Buffer.from(p.profileContent,'base64'),{mode:0o600});
-    break;
+    // Verify the certificate against this job's public request before accepting a profile.
+    const decoded=execFileSync('/usr/bin/security',['cms','-D','-i',dest],{stdio:['ignore','pipe','pipe']});
+    const certificate=execFileSync('python3',['-c',
+      "import plistlib,sys; p=plistlib.loads(sys.stdin.buffer.read()); sys.stdout.buffer.write(p['DeveloperCertificates'][0])"
+    ],{input:decoded});
+    const pub=execFileSync('openssl',['x509','-inform','DER','-pubkey','-noout'],{input:certificate});
+    const verified=execFileSync('openssl',['pkey','-pubin','-outform','DER'],{input:pub});
+    if (verified.equals(readFileSync(folder+'/request.der'))) break;
+    if (!reportedMismatch) console.log('Waiting for a corrected profile. This certificate is for a different request.');
+    reportedMismatch=true;
   }
   await wait(15000);
 }
@@ -94,9 +111,8 @@ print(p['UUID'])
 PY
   )
   openssl x509 -in "$tmp/dist.cer" -inform DER -out "$tmp/dist.pem"
-  openssl x509 -in "$tmp/dist.pem" -pubkey -noout > "$tmp/expected.pub"
-  openssl pkey -in "$jobkey" -pubout > "$tmp/job.pub"
-  cmp -s "$tmp/expected.pub" "$tmp/job.pub" || { echo 'Certificate does not match this job'; exit 1; }
+  openssl x509 -in "$tmp/dist.pem" -pubkey -noout | openssl pkey -pubin -outform DER > "$tmp/expected.der"
+  cmp -s "$tmp/expected.der" "$tmp/job.der" || { echo 'Certificate does not match this job'; exit 1; }
   fingerprint=$(openssl x509 -in "$tmp/dist.pem" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
   kc="$tmp/garden.keychain-db"
   pass=$(openssl rand -hex 24)
