@@ -30,4 +30,88 @@ cat > "$tmp/ExportOptions.plist" <<PLIST
 <key>manageAppVersionAndBuildNumber</key><false/>
 </dict></plist>
 PLIST
+if [[ "${SEPARATE_SIGNING:-false}" == true ]]; then
+  jobkey="$RUNNER_TEMP/garden-signing/signing.pem"
+  [[ -s "$jobkey" ]]
+  profile="HC Garden TestFlight $GITHUB_RUN_NUMBER"
+  # Read only this run's profile. Do not create, replace or revoke Apple resources.
+  node --input-type=module - "$key" "$profile" "$tmp/garden.mobileprovision" <<'NODE'
+import {readFileSync, writeFileSync} from 'node:fs';
+import {sign} from 'node:crypto';
+import {setTimeout as wait} from 'node:timers/promises';
+const [keyPath, name, dest] = process.argv.slice(2);
+const {ASC_KEY_ID:kid, ASC_ISSUER_ID:iss} = process.env;
+const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+const url = new URL('https://api.appstoreconnect.apple.com/v1/profiles');
+url.searchParams.set('filter[name]', name);
+url.searchParams.set('fields[profiles]', 'name,profileContent,profileType,profileState');
+console.log('Waiting for matching HC Garden App Store profile.');
+const until = Date.now() + 22 * 60000;
+while (true) {
+  if (Date.now() > until) throw Error('Matching HC Garden profile did not arrive.');
+  const iat = Math.floor(Date.now()/1000) - 15;
+  const msg = encode({alg:'ES256',kid,typ:'JWT'})+'.'+encode({iss,iat,exp:iat+180,aud:'appstoreconnect-v1'});
+  const sig = sign('sha256',Buffer.from(msg),{key:readFileSync(keyPath), dsaEncoding:'ieee-p1363'}).toString('base64url');
+  const response = await fetch(url, {redirect:'error', signal:AbortSignal.timeout(20000),
+    headers:{Authorization:'Bearer '+msg+'.'+sig}}).catch(() => null);
+  if (!response || response.status>=500 || response.status===429) { await wait(30000); continue; }
+  if (!response.ok) throw Error('Profile lookup rejected by Apple: HTTP '+response.status);
+  const matches = (await response.json()).data.filter(p=>p.attributes.name===name);
+  if (matches.length>1) throw Error('Ambiguous signing profile');
+  if (matches.length===1) {
+    const p=matches[0].attributes;
+    if (p.profileType!=='IOS_APP_STORE' || p.profileState!=='ACTIVE' || !p.profileContent)
+      throw Error('Incorrect or inactive App Store profile');
+    writeFileSync(dest,Buffer.from(p.profileContent,'base64'),{mode:0o600});
+    break;
+  }
+  await wait(15000);
+}
+NODE
+  security cms -D -i "$tmp/garden.mobileprovision" -o "$tmp/profile.plist"
+  uuid=$(python3 - "$tmp" "$team" "$app" "$profile" <<'PY'
+import sys, pathlib, plistlib, uuid
+folder, team, app, name = sys.argv[1:]
+d = pathlib.Path(folder)
+p = plistlib.loads((d/'profile.plist').read_bytes())
+e = p['Entitlements']
+if (p['Name']!=name or p['TeamIdentifier']!=[team] or
+    e['application-identifier']!=team+'.'+app or e.get('get-task-allow') or
+    len(p['DeveloperCertificates'])!=1):
+    raise SystemExit('Unexpected profile identity or signing scope')
+(d/'dist.cer').write_bytes(p['DeveloperCertificates'][0])
+print(str(uuid.UUID(p['UUID'])).upper())
+PY
+  )
+  openssl x509 -in "$tmp/dist.cer" -inform DER -out "$tmp/dist.pem"
+  openssl x509 -in "$tmp/dist.pem" -pubkey -noout > "$tmp/expected.pub"
+  openssl pkey -in "$jobkey" -pubout > "$tmp/job.pub"
+  cmp -s "$tmp/expected.pub" "$tmp/job.pub" || { echo 'Certificate does not match this job'; exit 1; }
+  fingerprint=$(openssl x509 -in "$tmp/dist.pem" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
+  kc="$tmp/garden.keychain-db"
+  pass=$(openssl rand -hex 24)
+  export GARDEN_P12_PASS="$pass"
+  openssl pkcs12 -export -inkey "$jobkey" -in "$tmp/dist.pem" -out "$tmp/dist.p12" \
+    -passout env:GARDEN_P12_PASS -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+  unset GARDEN_P12_PASS
+  security create-keychain -p "$pass" "$kc"
+  security set-keychain-settings -lut 1800 "$kc"
+  security unlock-keychain -p "$pass" "$kc"
+  security import "$tmp/dist.p12" -k "$kc" -P "$pass" -T /usr/bin/codesign -T /usr/bin/security
+  security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$kc" >/dev/null
+  unset pass
+  rm -f "$jobkey" "$tmp/dist.p12"
+  security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
+  security find-identity -v -p codesigning "$kc" | grep -F "$fingerprint" >/dev/null
+  dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+  mkdir -p "$dir"
+  cp "$tmp/garden.mobileprovision" "$dir/$uuid.mobileprovision"
+  trap 'security delete-keychain "$kc" || true; rm -f "$dir/$uuid.mobileprovision"; rm -rf "$tmp"' EXIT
+  opts="$tmp/ExportOptions.plist"
+  /usr/libexec/PlistBuddy -c 'Set :signingStyle manual' \
+    -c "Add :signingCertificate string $fingerprint" \
+    -c "Add :provisioningProfiles dict" \
+    -c "Add :provisioningProfiles:$app string $uuid" "$opts"
+  echo 'Verified team, bundle, profile and distribution identity for HC Garden.'
+fi
 xcodebuild -exportArchive -archivePath "$tmp/App.xcarchive" -exportOptionsPlist "$tmp/ExportOptions.plist" -exportPath "$tmp/export" "${auth[@]}"
