@@ -46,7 +46,7 @@ const url = new URL('https://api.appstoreconnect.apple.com/v1/profiles');
 url.searchParams.set('filter[name]', name);
 url.searchParams.set('fields[profiles]', 'name,profileContent,profileType,profileState');
 console.log('Waiting for matching HC Garden App Store profile.');
-const until = Date.now() + 22 * 60000;
+const until = Date.now() + 55 * 60000;
 while (true) {
   if (Date.now() > until) throw Error('Matching HC Garden profile did not arrive.');
   const iat = Math.floor(Date.now()/1000) - 15;
@@ -59,7 +59,16 @@ while (true) {
   const matches = (await response.json()).data.filter(p=>p.attributes.name===name);
   if (matches.length>1) throw Error('Ambiguous signing profile');
   if (matches.length===1) {
-    const p=matches[0].attributes;
+    let p=matches[0].attributes;
+    if (!p.profileContent || p.profileState!=='ACTIVE') {
+      const detail = await fetch('https://api.appstoreconnect.apple.com/v1/profiles/'+encodeURIComponent(matches[0].id), {
+        redirect:'error', signal:AbortSignal.timeout(20000), headers:{Authorization:'Bearer '+msg+'.'+sig}
+      }).catch(()=>null);
+      if (!detail?.ok) { await wait(15000); continue; }
+      p=(await detail.json()).data.attributes;
+      if (p.name!==name) throw Error('Profile name changed during lookup');
+      if (!p.profileContent || p.profileState!=='ACTIVE') { await wait(15000); continue; }
+    }
     if (p.profileType!=='IOS_APP_STORE' || p.profileState!=='ACTIVE' || !p.profileContent)
       throw Error('Incorrect or inactive App Store profile');
     writeFileSync(dest,Buffer.from(p.profileContent,'base64'),{mode:0o600});
@@ -102,7 +111,7 @@ PY
   unset pass
   rm -f "$jobkey" "$tmp/dist.p12"
   security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
-  security find-identity -v -p codesigning "$kc" | grep -F "$fingerprint" >/dev/null
+  security find-identity -v -p codesigning "$kc" | grep -Fi "$fingerprint" >/dev/null || { echo 'Runner did not recognise the dedicated Apple identity'; exit 1; }
   dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
   mkdir -p "$dir"
   cp "$tmp/garden.mobileprovision" "$dir/$uuid.mobileprovision"
