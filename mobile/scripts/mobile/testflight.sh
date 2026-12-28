@@ -89,7 +89,8 @@ if (p['Name']!=name or p['TeamIdentifier']!=[team] or
     len(p['DeveloperCertificates'])!=1):
     raise SystemExit('Unexpected profile identity or signing scope')
 (d/'dist.cer').write_bytes(p['DeveloperCertificates'][0])
-print(str(uuid.UUID(p['UUID'])).upper())
+uuid.UUID(p['UUID'])
+print(p['UUID'])
 PY
   )
   openssl x509 -in "$tmp/dist.cer" -inform DER -out "$tmp/dist.pem"
@@ -112,15 +113,78 @@ PY
   rm -f "$jobkey" "$tmp/dist.p12"
   security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
   security find-identity -v -p codesigning "$kc" | grep -Fi "$fingerprint" >/dev/null || { echo 'Runner did not recognise the dedicated Apple identity'; exit 1; }
+  # Keep the exact UUID as issued. Install only this verified App Store profile.
   dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
-  mkdir -p "$dir"
+  legacy="$HOME/Library/MobileDevice/Provisioning Profiles"
+  mkdir -p "$dir" "$legacy"
+  trap 'security delete-keychain "$kc" || true; rm -f "$dir/$uuid.mobileprovision" "$legacy/$uuid.mobileprovision"; rm -rf "$tmp"' EXIT
   cp "$tmp/garden.mobileprovision" "$dir/$uuid.mobileprovision"
-  trap 'security delete-keychain "$kc" || true; rm -f "$dir/$uuid.mobileprovision"; rm -rf "$tmp"' EXIT
-  opts="$tmp/ExportOptions.plist"
-  /usr/libexec/PlistBuddy -c 'Set :signingStyle manual' \
-    -c "Add :signingCertificate string $fingerprint" \
-    -c "Add :provisioningProfiles dict" \
-    -c "Add :provisioningProfiles:$app string $uuid" "$opts"
+  if [[ ! "$dir" -ef "$legacy" ]]; then
+    cp "$tmp/garden.mobileprovision" "$legacy/$uuid.mobileprovision"
+  fi
   echo 'Verified team, bundle, profile and distribution identity for HC Garden.'
+  # Export locally on the cloud runner. No automatic provisioning or uploads during signing.
+  opts="$tmp/ExportOptions.plist"
+  python3 - "$opts" "$app" "$profile" "$fingerprint" <<'PY'
+import plistlib,sys,pathlib
+path,app,profile,cert=sys.argv[1:]
+p=pathlib.Path(path)
+options=plistlib.loads(p.read_bytes())
+options.update(destination='export',signingStyle='manual',signingCertificate=cert,
+               provisioningProfiles={app:profile})
+p.write_bytes(plistlib.dumps(options))
+PY
+  if xcodebuild -exportArchive -archivePath "$tmp/App.xcarchive" -exportOptionsPlist "$opts" -exportPath "$tmp/export"; then
+    ipas=("$tmp/export/"*.ipa)
+    [[ ${#ipas[@]} == 1 && -f "${ipas[0]}" ]]
+    ipa="${ipas[0]}"
+    ditto -x -k "$ipa" "$tmp/check"
+    signed="$tmp/check/Payload/App.app"
+  else
+    # This Capacitor app has no extensions. Use its verified profile directly
+    # if Xcode cannot resolve the installed profile during offline export.
+    echo 'Using the dedicated identity to sign the archived application on this runner.'
+    signed="$tmp/package/Payload/App.app"
+    mkdir -p "$tmp/package/Payload"
+    ditto "$tmp/App.xcarchive/Products/Applications/App.app" "$signed"
+    [[ ! -d "$signed/PlugIns" && ! -d "$signed/Watch" ]]
+    cp "$tmp/garden.mobileprovision" "$signed/embedded.mobileprovision"
+    python3 - "$tmp" <<'PY'
+import pathlib,plistlib,sys
+d=pathlib.Path(sys.argv[1])
+ent=plistlib.loads((d/'profile.plist').read_bytes())['Entitlements']
+keys=('application-identifier','com.apple.developer.team-identifier','get-task-allow','beta-reports-active')
+signing={k:ent[k] for k in keys if k in ent}
+signing['keychain-access-groups']=[ent['application-identifier']]
+(d/'entitlements.plist').write_bytes(plistlib.dumps(signing))
+PY
+    for item in "$signed"/Frameworks/*.framework "$signed"/Frameworks/*.dylib; do
+      [[ -e "$item" ]] || continue
+      codesign --force --sign "$fingerprint" --keychain "$kc" --timestamp=none "$item"
+    done
+    codesign --force --sign "$fingerprint" --keychain "$kc" --timestamp=none \
+      --generate-entitlement-der --entitlements "$tmp/entitlements.plist" "$signed"
+    ipa="$tmp/HC-Garden.ipa"
+    (cd "$tmp/package" && /usr/bin/zip -qry "$ipa" Payload)
+  fi
+  codesign --verify --deep --strict "$signed"
+  security cms -D -i "$signed/embedded.mobileprovision" -o "$tmp/embedded.plist"
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$tmp/embedded.plist")" == "$uuid" ]]
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$signed/Info.plist")" == "$app" ]]
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$signed/Info.plist")" == "$BUILD_NUMBER" ]]
+  # Deliver exactly once. Keep the API credential out of the IPA and public artifacts.
+  mkdir -p "$tmp/private_keys"
+  cp "$key" "$tmp/private_keys/AuthKey_$ASC_KEY_ID.p8"
+  cd "$tmp"
+  export API_PRIVATE_KEYS_DIR="$tmp/private_keys"
+  help=$(xcrun altool --help 2>&1 || true)
+  if [[ "$help" == *"--api-key"* && "$help" == *"--api-issuer"* ]]; then
+    api_auth=(--api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID")
+  else
+    api_auth=(--apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID")
+  fi
+  echo 'Verified signed HC Garden package. Uploading to App Store Connect.'
+  xcrun altool --upload-app -f "$ipa" -t ios "${api_auth[@]}"
+  exit 0
 fi
 xcodebuild -exportArchive -archivePath "$tmp/App.xcarchive" -exportOptionsPlist "$tmp/ExportOptions.plist" -exportPath "$tmp/export" "${auth[@]}"
