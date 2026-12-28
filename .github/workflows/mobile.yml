@@ -76,14 +76,14 @@ jobs:
           openssl req -new -newkey rsa:2048 -nodes -sha256 \
             -subj "/CN=HC Garden TestFlight $GITHUB_RUN_NUMBER" \
             -keyout "$RUNNER_TEMP/garden-signing/signing.pem" \
-            -out "$RUNNER_TEMP/Garden-$GITHUB_RUN_ID.certSigningRequest"
-          openssl req -in "$RUNNER_TEMP/Garden-$GITHUB_RUN_ID.certSigningRequest" -verify -noout
+            -out "$RUNNER_TEMP/HC-Garden-RUN-$GITHUB_RUN_NUMBER.certSigningRequest"
+          openssl req -in "$RUNNER_TEMP/HC-Garden-RUN-$GITHUB_RUN_NUMBER.certSigningRequest" -verify -noout
           echo "Waiting for Apple profile: HC Garden TestFlight $GITHUB_RUN_NUMBER"
       - name: Share only the public signing request
         if: inputs.target == 'testflight' && inputs.separate_signing
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/Garden-${{ github.run_id }}.certSigningRequest
+          path: ${{ runner.temp }}/HC-Garden-RUN-${{ github.run_number }}.certSigningRequest
           archive: false
           retention-days: 1
           if-no-files-found: error
